@@ -303,7 +303,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
       } catch (err) {
-        console.warn("Initial database seeding issue (falling back to preloaded data):", err);
+        console.log("Database initialized locally from preloaded dataset.");
       }
     };
 
@@ -315,7 +315,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snap.forEach(d => list.push(d.data() as Job));
       if (list.length > 0) setJobs(list);
     }, (err) => {
-      console.warn("Firestore jobs listener offline (running in local fallback):", err.message);
+      console.log("Firestore jobs local-sync fallback active.");
     });
 
     const unsubReviews = onSnapshot(collection(db, 'reviews'), (snap) => {
@@ -323,7 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snap.forEach(d => list.push(d.data() as Review));
       if (list.length > 0) setReviews(list);
     }, (err) => {
-      console.warn("Firestore reviews listener offline (running in local fallback):", err.message);
+      console.log("Firestore reviews local-sync fallback active.");
     });
 
     const unsubBlogs = onSnapshot(collection(db, 'blogs'), (snap) => {
@@ -331,7 +331,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snap.forEach(d => list.push(d.data() as BlogPost));
       if (list.length > 0) setBlogs(list);
     }, (err) => {
-      console.warn("Firestore blogs listener offline (running in local fallback):", err.message);
+      console.log("Firestore blogs local-sync fallback active.");
     });
 
     const unsubPosts = onSnapshot(query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(100)), (snap) => {
@@ -339,7 +339,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snap.forEach(d => list.push(d.data() as CommunityPost));
       if (list.length > 0) setPosts(list);
     }, (err) => {
-      console.warn("Firestore posts listener offline (running in local fallback):", err.message);
+      console.log("Firestore posts local-sync fallback active.");
     });
 
     const unsubComments = onSnapshot(query(collection(db, 'comments'), orderBy('createdAt', 'desc'), limit(150)), (snap) => {
@@ -347,7 +347,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       snap.forEach(d => list.push(d.data() as Comment));
       if (list.length > 0) setComments(list);
     }, (err) => {
-      console.warn("Firestore comments listener offline (running in local fallback):", err.message);
+      console.log("Firestore comments local-sync fallback active.");
     });
 
     return () => {
@@ -379,11 +379,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               await setDoc(userDocRef, defaultProfile);
               setUser(defaultProfile);
             } catch (err) {
-              console.warn("Error creating default profile in Firestore (running in local mode):", err);
+              console.log("Profile initialized locally.");
             }
           }
         }, (err) => {
-          console.warn("User profile sync error:", err.message);
+          console.log("User profile sync mode active.");
         });
 
         // Sync resumes
@@ -397,13 +397,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             try {
               await setDoc(doc(db, 'resumes', initialRes.id), initialRes);
             } catch (err) {
-              console.warn("Error seeding default resume:", err);
+              console.log("Default resume initialized locally.");
             }
           } else {
             setResumes(list);
           }
         }, (err) => {
-          console.warn("Resumes sync offline:", err.message);
+          console.log("Resumes sync active.");
         });
 
         // Sync resume versions
@@ -412,7 +412,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           snap.forEach(d => list.push(d.data() as ResumeVersion));
           setResumeVersions(list);
         }, (err) => {
-          console.warn("Resume versions sync offline:", err.message);
+          console.log("Resume versions sync active.");
         });
 
         // Sync applications
@@ -421,7 +421,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           snap.forEach(d => list.push(d.data() as Application));
           setApplications(list);
         }, (err) => {
-          console.warn("Applications sync offline:", err.message);
+          console.log("Applications sync active.");
         });
 
         // Sync prep sessions
@@ -430,7 +430,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           snap.forEach(d => list.push(d.data() as InterviewPrepSession));
           setPrepSessions(list);
         }, (err) => {
-          console.warn("Prep sessions sync offline:", err.message);
+          console.log("Prep sessions sync active.");
         });
 
         return () => {

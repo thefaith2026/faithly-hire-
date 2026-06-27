@@ -106,6 +106,31 @@ export const GENERATED_TRACKS: Record<string, { icon: string; tagline: string; p
     icon: '📦',
     tagline: 'Theory of constraints, bottleneck optimization, supply chains, and inventory lead time.',
     primaryColor: '#F59E0B'
+  },
+  'Mobile App Development': {
+    icon: '📱',
+    tagline: 'SwiftUI, Jetpack Compose, state lifecycle, memory leaks, and native platform bridges.',
+    primaryColor: '#EC4899'
+  },
+  'Game Development & Graphics': {
+    icon: '🎮',
+    tagline: 'Physically based rendering, vertex shaders, collision hulls, and game loop timing.',
+    primaryColor: '#EF4444'
+  },
+  'Hardware & IoT Systems': {
+    icon: '🔌',
+    tagline: 'Firmware cycles, I2C/SPI buses, analog signals, duty cycles, and real-time kernels.',
+    primaryColor: '#F59E0B'
+  },
+  'SaaS Entrepreneurship': {
+    icon: '🚀',
+    tagline: 'Product-market fit, bootstrapped marketing, pricing tiers, and retention funnels.',
+    primaryColor: '#10B981'
+  },
+  'Web3 & Blockchain': {
+    icon: '🌐',
+    tagline: 'Smart contracts, consensus nodes, zero-knowledge proofs, and public-key cryptography.',
+    primaryColor: '#06B6D4'
   }
 };
 

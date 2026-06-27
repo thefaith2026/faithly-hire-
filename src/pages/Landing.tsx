@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../store/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -33,6 +33,17 @@ export default function Landing({ onNavigate }: { onNavigate: (path: string) => 
   const [googleCustomEmail, setGoogleCustomEmail] = useState('');
   const [googleCustomName, setGoogleCustomName] = useState('');
   const [showGoogleCustomInput, setShowGoogleCustomInput] = useState(false);
+
+  // Interactive How-it-Works Active Step State
+  const [activeStep, setActiveStep] = useState(0);
+
+  // Interactive How-it-Works Auto-Transition
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % 7);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,9 +133,7 @@ export default function Landing({ onNavigate }: { onNavigate: (path: string) => 
             Sign Up Free
           </button>
         </div>
-      </header>
-
-      {/* Hero Section */}
+      </header>      {/* Hero Section */}
       <section className="max-w-7xl mx-auto px-6 pt-16 pb-24 relative z-10 grid lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-7 space-y-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/60 border border-blue-900/40 text-blue-400 text-xs font-semibold uppercase tracking-wider shadow-sm">
@@ -170,94 +179,375 @@ export default function Landing({ onNavigate }: { onNavigate: (path: string) => 
           </div>
         </div>
  
-        {/* Floating Job Cards Mockup on the right */}
+        {/* Rapidly Scrolling Live Job Feed on the right */}
         <div className="lg:col-span-5 relative">
           <div className="absolute inset-0 bg-gradient-to-tr from-[#8B5CF6]/20 to-[#6D4AFF]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="space-y-4 relative z-10 max-w-md mx-auto">
-            {jobs.slice(0, 3).map((job, idx) => (
-              <motion.div 
-                key={job.id}
-                drag="x"
-                dragConstraints={{ left: -150, right: 150 }}
-                whileDrag={{ scale: 1.05, cursor: "grabbing" }}
-                animate={{
-                  x: idx === 0 ? [4, 25, -15, 4] : idx === 2 ? [-4, -25, 15, -4] : [0, 15, -15, 0],
-                  y: [0, -4, 4, 0]
-                }}
-                transition={{
-                  x: { duration: 6 + idx * 2, repeat: Infinity, ease: "easeInOut" },
-                  y: { duration: 4 + idx * 1.5, repeat: Infinity, ease: "easeInOut" }
-                }}
-                className={`p-5 rounded-2xl border border-neutral-800/80 bg-neutral-900/80 backdrop-blur-md shadow-xl hover:border-blue-500/30 cursor-grab active:cursor-grabbing select-none ${
-                  idx === 0 ? 'rotate-1' : idx === 2 ? '-rotate-1' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#A855F7]/10 border border-[#A855F7]/20 flex items-center justify-center shrink-0">
-                      <Logo iconOnly size="sm" />
+          <div className="relative z-10 max-w-md mx-auto p-4 rounded-3xl border border-neutral-800/80 bg-neutral-900/60 backdrop-blur-md shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between mb-4 border-b border-neutral-800 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 font-mono">LIVE CAREER STREAMING</span>
+              </div>
+              <span className="text-[9px] font-mono text-neutral-500">CYCLE: 15M</span>
+            </div>
+            
+            {/* Scroll Container */}
+            <div className="h-[360px] overflow-hidden relative">
+              <div className="animate-marquee-vertical space-y-4 py-2">
+                {[
+                  { id: 'm-1', title: 'Senior Product Designer', company: 'Airbnb', location: 'San Francisco, CA', match: '98% Match', salary: '$165,000/yr', type: 'Remote' },
+                  { id: 'm-2', title: 'AI Developer (Agents)', company: 'Vercel', location: 'New York, NY', match: '99% Match', salary: '$185,000/yr', type: 'Remote' },
+                  { id: 'm-3', title: 'Staff Full-Stack Engineer', company: 'Stripe', location: 'Austin, TX', match: '96% Match', salary: '$190,000/yr', type: 'Hybrid' },
+                  { id: 'm-4', title: 'Machine Learning Architect', company: 'OpenAI', location: 'San Francisco, CA', match: '98% Match', salary: '$210,000/yr', type: 'Remote' },
+                  { id: 'm-5', title: 'Growth Product Lead', company: 'Figma', location: 'New York, NY', match: '92% Match', salary: '$145,000/yr', type: 'Remote' },
+                  { id: 'm-6', title: 'Senior UI Engineer', company: 'Shopify', location: 'Toronto, ON', match: '95% Match', salary: '$150,000/yr', type: 'Remote' },
+                  // Duplicated for infinite loop
+                  { id: 'm-1-d', title: 'Senior Product Designer', company: 'Airbnb', location: 'San Francisco, CA', match: '98% Match', salary: '$165,000/yr', type: 'Remote' },
+                  { id: 'm-2-d', title: 'AI Developer (Agents)', company: 'Vercel', location: 'New York, NY', match: '99% Match', salary: '$185,000/yr', type: 'Remote' },
+                  { id: 'm-3-d', title: 'Staff Full-Stack Engineer', company: 'Stripe', location: 'Austin, TX', match: '96% Match', salary: '$190,000/yr', type: 'Hybrid' },
+                  { id: 'm-4-d', title: 'Machine Learning Architect', company: 'OpenAI', location: 'San Francisco, CA', match: '98% Match', salary: '$210,000/yr', type: 'Remote' },
+                  { id: 'm-5-d', title: 'Growth Product Lead', company: 'Figma', location: 'New York, NY', match: '92% Match', salary: '$145,000/yr', type: 'Remote' },
+                  { id: 'm-6-d', title: 'Senior UI Engineer', company: 'Shopify', location: 'Toronto, ON', match: '95% Match', salary: '$150,000/yr', type: 'Remote' },
+                ].map((job, idx) => (
+                  <div 
+                    key={`${job.id}-${idx}`}
+                    className="p-4 rounded-xl border border-neutral-800 bg-neutral-950/80 hover:border-blue-500/30 transition-all select-none group"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-blue-950/40 border border-blue-900/30 flex items-center justify-center font-extrabold text-[10px] text-blue-400">
+                          {job.company.charAt(0)}
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-bold text-white group-hover:text-blue-400 transition-colors">{job.title}</h4>
+                          <p className="text-[10px] text-neutral-400">{job.company} • {job.location}</p>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 bg-green-950/40 text-green-400 border border-green-900/30 rounded-full animate-pulse shrink-0">
+                        {job.match}
+                      </span>
                     </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-white">{job.title}</h4>
-                      <p className="text-xs text-neutral-400">{job.company} • {job.location}</p>
+                    <div className="flex gap-2 items-center text-[9px] text-neutral-500 font-mono">
+                      <span className="px-1.5 py-0.5 bg-neutral-900 rounded border border-neutral-800">{job.type}</span>
+                      <span className="px-1.5 py-0.5 bg-neutral-900 rounded border border-neutral-800 text-blue-400 font-bold ml-auto">{job.salary}</span>
                     </div>
                   </div>
-                  <span className="text-xs font-semibold px-2 py-1 bg-green-950/40 text-green-400 border border-green-900/30 rounded-lg">
-                    {idx === 0 ? '98% Match' : idx === 1 ? '92% Match' : '89% Match'}
-                  </span>
-                </div>
-                <div className="flex gap-2 items-center flex-wrap">
-                  <span className="text-[10px] uppercase font-semibold tracking-wider text-neutral-500 px-2 py-1 bg-neutral-950 rounded border border-neutral-800">
-                    {job.remoteType}
-                  </span>
-                  <span className="text-[10px] uppercase font-semibold tracking-wider text-neutral-500 px-2 py-1 bg-neutral-950 rounded border border-neutral-800">
-                    {job.employmentType}
-                  </span>
-                  <span className="text-[10px] font-semibold text-blue-400 px-2 py-1 bg-blue-950/20 rounded border border-blue-900/20 ml-auto">
-                    ${(job.salaryMax || 120000).toLocaleString()}/yr
-                  </span>
-                </div>
-              </motion.div>
-            ))}
+                ))}
+              </div>
+              {/* Fade masks */}
+              <div className="absolute top-0 inset-x-0 h-6 bg-gradient-to-b from-neutral-900/90 to-transparent pointer-events-none z-10" />
+              <div className="absolute bottom-0 inset-x-0 h-6 bg-gradient-to-t from-neutral-900/90 to-transparent pointer-events-none z-10" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Live Job Ticker Marquee */}
-      <div className="w-full bg-blue-950/40 border-y border-blue-900/30 py-3 overflow-hidden whitespace-nowrap relative z-10">
-        <div className="inline-block animate-marquee text-xs font-semibold tracking-wider uppercase text-blue-300 space-x-8">
-          <span>🌍 REMOTE ROLES UPDATED EVERY 15 MINUTES</span>
-          <span>•</span>
-          <span>💼 500,000+ TOTAL JOBS INDEXED WEEKLY</span>
-          <span>•</span>
-          <span>💎 EXCLUSIVELY SHIELDED FROM LINKEDIN OUTLET SPAM</span>
-          <span>•</span>
-          <span>💚 EVERY SUBSCRIPTION PROVIDES A NUTRITIOUS MEAL TO A CHILD</span>
-          <span>•</span>
-          <span>🚀 94% SUCCESSFUL INTERVIEW RATE BYPASS</span>
+      {/* Live Job Ticker Marquee (LTR / Left-to-Right) */}
+      <div className="w-full bg-blue-950/40 border-y border-blue-900/30 py-4 overflow-hidden whitespace-nowrap relative z-10">
+        <div className="flex animate-marquee-ltr space-x-12 select-none">
+          {/* Track Group 1 */}
+          <div className="flex items-center space-x-12 text-xs font-extrabold tracking-wider uppercase text-blue-400">
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" /> 🌍 REMOTE ROLES UPDATED EVERY 15 MINUTES</span>
+            <span>•</span>
+            <span className="text-white bg-blue-600/30 border border-blue-500/20 px-2.5 py-0.5 rounded-full">💼 500,000+ TOTAL JOBS INDEXED WEEKLY</span>
+            <span>•</span>
+            <span>💎 EXCLUSIVELY SHIELDED FROM LINKEDIN OUTLET SPAM</span>
+            <span>•</span>
+            <span className="text-green-400">💚 EVERY SUBSCRIPTION PROVIDES A NUTRITIOUS MEAL TO A CHILD</span>
+            <span>•</span>
+            <span>🚀 94% SUCCESSFUL INTERVIEW RATE BYPASS</span>
+          </div>
+          {/* Track Group 2 */}
+          <div className="flex items-center space-x-12 text-xs font-extrabold tracking-wider uppercase text-blue-400">
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" /> 🌍 REMOTE ROLES UPDATED EVERY 15 MINUTES</span>
+            <span>•</span>
+            <span className="text-white bg-blue-600/30 border border-blue-500/20 px-2.5 py-0.5 rounded-full">💼 500,000+ TOTAL JOBS INDEXED WEEKLY</span>
+            <span>•</span>
+            <span>💎 EXCLUSIVELY SHIELDED FROM LINKEDIN OUTLET SPAM</span>
+            <span>•</span>
+            <span className="text-green-400">💚 EVERY SUBSCRIPTION PROVIDES A NUTRITIOUS MEAL TO A CHILD</span>
+            <span>•</span>
+            <span>🚀 94% SUCCESSFUL INTERVIEW RATE BYPASS</span>
+          </div>
         </div>
       </div>
 
-      {/* How it Works Section (7 steps) */}
+      {/* How it Works Section (7 steps, Interactive Inside-Engine Emulator) */}
       <section id="how-it-works" className="max-w-7xl mx-auto px-6 py-24 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white font-display">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950/40 border border-blue-900/30 text-[10px] font-bold text-blue-400 uppercase tracking-widest">
+            🛡️ LIVE ENGINE SIMULATOR
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white font-display">
             A Structured Journey to Your Next Offer
           </h2>
-          <p className="text-neutral-400 text-sm">
-            We re-engineered the complete job hunt process to give you maximum advantage at every milestone.
+          <p className="text-neutral-400 text-sm max-w-lg mx-auto">
+            We re-engineered the complete job hunt process. Click through the steps below to see how our AI Core engine automates matching, tailoring, and interviewing from the inside.
           </p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-7 gap-4">
-          {howItWorksSteps.map((step, idx) => (
-            <div key={idx} className="p-5 rounded-2xl bg-neutral-900/40 border border-neutral-900 hover:border-neutral-800 transition-all relative">
-              <div className="w-8 h-8 rounded-lg bg-blue-950/80 border border-blue-900/40 flex items-center justify-center text-xs font-bold text-blue-400 mb-4">
-                0{idx + 1}
+
+        <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+          {/* Stepper column (Left side) */}
+          <div className="lg:col-span-5 space-y-3 flex flex-col justify-center">
+            {howItWorksSteps.map((step, idx) => {
+              const isActive = activeStep === idx;
+              return (
+                <button
+                  key={idx}
+                  onClick={() => setActiveStep(idx)}
+                  className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 relative overflow-hidden group flex gap-4 items-center ${
+                    isActive 
+                      ? 'bg-neutral-900/80 border-blue-500/50 shadow-lg shadow-blue-950/20 translate-x-2' 
+                      : 'bg-neutral-950/20 border-neutral-900/60 hover:border-neutral-850 hover:bg-neutral-900/20'
+                  }`}
+                >
+                  {/* Active highlight line */}
+                  {isActive && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#8B5CF6] to-[#6D4AFF]" />
+                  )}
+                  
+                  {/* Number Badge */}
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm transition-all shrink-0 ${
+                    isActive 
+                      ? 'bg-blue-600 text-white scale-110 shadow-md shadow-blue-500/35' 
+                      : 'bg-neutral-900 border border-neutral-800 text-neutral-400 group-hover:text-neutral-200'
+                  }`}>
+                    0{idx + 1}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className={`text-sm font-bold transition-colors ${
+                      isActive ? 'text-white' : 'text-neutral-400 group-hover:text-neutral-200'
+                    }`}>
+                      {step.title}
+                    </h3>
+                    <p className={`text-xs mt-1 leading-relaxed transition-all truncate ${
+                      isActive ? 'text-neutral-300' : 'text-neutral-500'
+                    }`}>
+                      {step.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Engine Emulator Panel (Right side) */}
+          <div className="lg:col-span-7 rounded-3xl border border-neutral-800/80 bg-neutral-900/40 backdrop-blur-md p-6 flex flex-col min-h-[460px] relative overflow-hidden shadow-2xl justify-between">
+            {/* Background glowing blobs */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] bg-blue-500/10 rounded-full blur-[100px] pointer-events-none" />
+            
+            {/* Console Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-neutral-800/60 relative z-10 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="flex gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                </div>
+                <span className="text-[10px] text-neutral-400 font-mono ml-3 border-l border-neutral-800 pl-3">
+                  faithlyhire_core_engine.sh
+                </span>
               </div>
-              <h3 className="text-sm font-semibold text-white mb-2 leading-snug">{step.title}</h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">{step.desc}</p>
+              <div className="flex items-center gap-1.5 font-mono text-[9px] text-emerald-400">
+                <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
+                <span>STATE_ACTIVE: STEP_0{activeStep + 1}</span>
+              </div>
             </div>
-          ))}
+
+            {/* Simulated Live Display Content (Takes up maximum height) */}
+            <div className="flex-1 py-6 flex flex-col justify-center relative z-10 min-h-0">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStep}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className="w-full flex-1 flex flex-col justify-center"
+                >
+                  {/* Step 1 Emulator: Resume Upload / Parsing */}
+                  {activeStep === 0 && (
+                    <div className="space-y-4 max-w-md mx-auto w-full">
+                      <div className="border-2 border-dashed border-neutral-800 rounded-2xl p-6 text-center bg-neutral-950/40 relative overflow-hidden">
+                        {/* Scanning Laser Line */}
+                        <div className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-blue-400 to-transparent shadow-md shadow-blue-500/50 animate-[bounce_2.5s_infinite]" />
+                        
+                        <Briefcase className="w-10 h-10 text-blue-500 mx-auto mb-3 animate-pulse" />
+                        <p className="text-xs font-bold text-white mb-1">Resume_Draft.pdf</p>
+                        <p className="text-[10px] text-neutral-500">45.2 KB • Schema Parsing Mode</p>
+                        
+                        {/* Progress Bar */}
+                        <div className="w-32 h-1 bg-neutral-800 rounded-full mx-auto mt-4 overflow-hidden">
+                          <div className="h-full bg-blue-500 animate-[pulse_1.5s_infinite] w-[85%]" />
+                        </div>
+                      </div>
+                      {/* Log Screen */}
+                      <div className="bg-neutral-950/80 rounded-xl p-3 border border-neutral-800 font-mono text-[10px] space-y-1.5 text-neutral-400 text-left">
+                        <p className="text-blue-400 font-bold">[CORE_ANALYZER] Loading PDF file buffer...</p>
+                        <p className="text-emerald-400">[SUCCESS] Text extraction layer online (314 tokens)</p>
+                        <p className="text-neutral-500">[NODES] Extracted Work Experience, Skills, Education</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 2 Emulator: Objectives and Compensation */}
+                  {activeStep === 1 && (
+                    <div className="space-y-4 max-w-sm mx-auto w-full text-left">
+                      <h4 className="text-xs font-bold uppercase text-neutral-400 font-mono mb-2">Configure Target Profiles:</h4>
+                      <div className="space-y-2">
+                        {[
+                          { label: 'Role Title Target', val: 'Senior Product Designer', status: 'MATCHED' },
+                          { label: 'Workspace Preferences', val: '100% Fully Remote', status: 'MATCHED' },
+                          { label: 'Target Base Salary', val: '$165,000 - $190,000/yr', status: 'MATCHED' },
+                        ].map((item, idx) => (
+                          <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-neutral-950/60 border border-neutral-800">
+                            <div>
+                              <p className="text-[9px] text-neutral-500 font-mono uppercase">{item.label}</p>
+                              <p className="text-xs font-bold text-white mt-0.5">{item.val}</p>
+                            </div>
+                            <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-400 font-bold border border-emerald-900/20">
+                              {item.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 3 Emulator: Direct Site Crawler */}
+                  {activeStep === 2 && (
+                    <div className="space-y-3 w-full font-mono text-left">
+                      <div className="bg-neutral-950/80 rounded-xl p-4 border border-neutral-800 text-[10px] space-y-1.5 text-neutral-400 h-[180px] overflow-hidden relative">
+                        {/* Flowing Crawler Log */}
+                        <p className="text-neutral-500">// Bypassing aggregate middle-man boards...</p>
+                        <p className="text-blue-400">[CRAWLER_NODE_12] Querying airbnb.com/careers/design...</p>
+                        <p className="text-emerald-400">{"->"} [FOUND] "Senior UI/UX Specialist" (Direct site ID: #44019)</p>
+                        <p className="text-blue-400">[CRAWLER_NODE_15] Querying figma.com/careers/engineering...</p>
+                        <p className="text-emerald-400">{"->"} [FOUND] "Staff Frontend Architect" (Direct site ID: #82103)</p>
+                        <p className="text-neutral-500">[SHIELD] Blocked 12 sponsored/duplicate spam listings</p>
+                        <p className="text-blue-400">[CRAWLER_NODE_09] Querying stripe.com/careers/jobs...</p>
+                        <p className="text-emerald-400">{"->"} [FOUND] "Senior Product Engineer" (Direct site ID: #59102)</p>
+                        <p className="text-yellow-400 animate-pulse">● Querying OpenAI API endpoint for real-time validation...</p>
+                        <div className="absolute bottom-0 inset-x-0 h-12 bg-gradient-to-t from-neutral-950/90 to-transparent pointer-events-none" />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 4 Emulator: ATS Match Analysis */}
+                  {activeStep === 3 && (
+                    <div className="space-y-4 max-w-sm mx-auto w-full text-center">
+                      {/* Interactive Radar Percentage */}
+                      <div className="relative w-32 h-32 mx-auto flex items-center justify-center">
+                        <svg className="w-full h-full transform -rotate-90">
+                          <circle cx="64" cy="64" r="52" stroke="#1f2937" strokeWidth="5" fill="transparent" />
+                          <circle cx="64" cy="64" r="52" stroke="#8B5CF6" strokeWidth="6" fill="transparent" strokeDasharray="326" strokeDashoffset="6" className="animate-[pulse_1.5s_infinite]" />
+                        </svg>
+                        <div className="absolute text-center">
+                          <p className="text-2xl font-extrabold text-white">98%</p>
+                          <p className="text-[9px] font-mono text-neutral-400 uppercase tracking-widest">ATS MATCH</p>
+                        </div>
+                      </div>
+                      
+                      {/* Keyword tags */}
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/40 text-emerald-400 font-bold border border-emerald-900/30">✔ STAR Metrics</span>
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/40 text-emerald-400 font-bold border border-emerald-900/30">✔ Figma Design Systems</span>
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/40 text-emerald-400 font-bold border border-emerald-900/30">✔ React Concurrent Mode</span>
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-red-950/40 text-red-400 font-bold border border-red-900/30">✖ Python Automation (Auto-Fixing)</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 5 Emulator: One-Click Resume Tailoring */}
+                  {activeStep === 4 && (
+                    <div className="space-y-3 w-full text-left">
+                      <div className="p-3 rounded-xl border border-red-950/30 bg-red-950/10 text-xs">
+                        <span className="text-[8px] font-mono uppercase bg-red-900/40 px-1.5 py-0.5 rounded text-red-400 font-bold">Original Bullet:</span>
+                        <p className="text-neutral-400 mt-1 font-sans leading-relaxed">
+                          "I was responsible for designing the checkout page layout and fixing layout bugs for international buyers."
+                        </p>
+                      </div>
+                      <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-950/10 text-xs animate-[pulse_2s_infinite]">
+                        <span className="text-[8px] font-mono uppercase bg-emerald-900/40 px-1.5 py-0.5 rounded text-emerald-400 font-bold">Optimized STAR Metric:</span>
+                        <p className="text-white mt-1 font-sans font-medium leading-relaxed">
+                          "Spearheaded international checkout re-design using localized user-flows, <span className="text-emerald-400 font-bold">slashing drop-offs by 24%</span> and directly driving <span className="text-emerald-400 font-bold">+$1.2M in annual ARR</span>."
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 6 Emulator: Cover Letter Draft */}
+                  {activeStep === 5 && (
+                    <div className="space-y-3 w-full text-left font-mono">
+                      <div className="bg-neutral-950/80 rounded-xl p-4 border border-neutral-800 text-[10px] space-y-2 text-neutral-400">
+                        <p className="text-neutral-500">// Customized Letter Alignment with Airbnb Culture</p>
+                        <p className="text-blue-400">To: Airbnb Hiring Committee</p>
+                        <p className="text-neutral-300">
+                          Dear Airbnb Design Team,
+                        </p>
+                        <p className="text-neutral-300 leading-relaxed text-left">
+                          As a designer who believes deeply in belong-anywhere experiences, I was thrilled to find your unlisted Senior Product Designer opening... Your focus on host enablement perfectly aligns with my record of reducing merchant onboarding times by 42%... <span className="animate-[ping_1.5s_infinite] font-extrabold text-blue-400">|</span>
+                        </p>
+                        <div className="flex gap-2 pt-2 border-t border-neutral-900 text-[8px] uppercase font-bold text-neutral-500">
+                          <span>Tone: Confident</span>
+                          <span>•</span>
+                          <span>Alignment: 100%</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 7 Emulator: Interview Practice Coaching */}
+                  {activeStep === 6 && (
+                    <div className="space-y-4 max-w-sm mx-auto w-full text-left">
+                      <div className="flex items-center gap-3 p-3 rounded-2xl bg-neutral-950/60 border border-neutral-800">
+                        <div className="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center font-extrabold text-xs text-blue-400 animate-pulse">
+                          🎙
+                        </div>
+                        <div>
+                          <p className="text-[9px] text-neutral-500 font-mono">AI VOICE INTERVIEW PROMPT</p>
+                          <p className="text-xs font-bold text-white mt-0.5">"How do you handle grid alignments in large dashboards?"</p>
+                        </div>
+                      </div>
+                      
+                      {/* Live Feedback Board */}
+                      <div className="p-3 rounded-xl bg-neutral-950/80 border border-neutral-800 text-xs text-neutral-300 space-y-1.5">
+                        <div className="flex justify-between text-[10px] font-bold">
+                          <span className="text-emerald-400 font-mono font-bold">STAR CRITIQUE RATIO:</span>
+                          <span className="text-white">94% PERFECT</span>
+                        </div>
+                        <p className="text-[10px] leading-relaxed text-neutral-400">
+                          Excellent structured delivery. You successfully outlined the **Situation**, detailed the **Action** steps taken with Figma, and backed it up with numerical **Results**.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Console Footer */}
+            <div className="flex items-center justify-between border-t border-neutral-800/60 pt-4 relative z-10 shrink-0">
+              <span className="text-[10px] text-neutral-500 font-mono uppercase">
+                AUTOMATION: 4.5S / LOOP
+              </span>
+              <div className="flex gap-1.5">
+                {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveStep(i)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      activeStep === i ? 'w-6 bg-blue-500' : 'w-2 bg-neutral-800 hover:bg-neutral-700'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -446,37 +736,142 @@ export default function Landing({ onNavigate }: { onNavigate: (path: string) => 
           <p className="text-neutral-400 text-sm">
             Join 15,000+ designers, developers, product managers, and executives who restructured their job hunt.
           </p>
+
+          {/* High-Energy Rapid Moving Brands Placement Marquee */}
+          <div className="w-full bg-neutral-900/20 border-y border-neutral-900/60 py-4 overflow-hidden whitespace-nowrap relative mt-8 select-none">
+            <p className="text-[10px] font-bold tracking-widest text-[#8B5CF6] uppercase mb-3">Our Candidates Placed At</p>
+            <div className="flex animate-marquee-ltr space-x-12">
+              <div className="flex items-center space-x-12 text-sm font-bold text-neutral-400">
+                <span className="flex items-center gap-2"><span className="text-lg">🤖</span> OpenAI</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">💳</span> Stripe</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🔍</span> Google</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🏡</span> Airbnb</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">♾️</span> Meta</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">💻</span> Microsoft</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🎨</span> Figma</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🎬</span> Netflix</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🍎</span> Apple</span>
+              </div>
+              <div className="flex items-center space-x-12 text-sm font-bold text-neutral-400">
+                <span className="flex items-center gap-2"><span className="text-lg">🤖</span> OpenAI</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">💳</span> Stripe</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🔍</span> Google</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🏡</span> Airbnb</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">♾️</span> Meta</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">💻</span> Microsoft</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🎨</span> Figma</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🎬</span> Netflix</span>
+                <span>•</span>
+                <span className="flex items-center gap-2"><span className="text-lg">🍎</span> Apple</span>
+              </div>
+            </div>
+          </div>
         </div>
         
         {/* Interactive Reviews Grid */}
         <div className="grid md:grid-cols-3 gap-6">
-          {reviews.slice(0, 9).map((review) => (
-            <div key={review.id} className="p-6 rounded-2xl bg-neutral-900/30 border border-neutral-900 hover:border-neutral-800 transition-all space-y-4 text-left">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-neutral-800 flex items-center justify-center font-bold text-sm text-neutral-300">
-                    {review.reviewerInitials}
+          {reviews.slice(0, 9).map((review) => {
+            // Unsplash Candidate Avatars Mapping
+            const getAvatarUrl = (id: string, initials: string) => {
+              const avatars: Record<string, string> = {
+                'rev-1': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100&q=80', // Marcus Vance
+                'rev-2': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&h=100&q=80', // Elena Rostova
+                'rev-3': 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&h=100&q=80', // David Kojo
+                'rev-4': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&h=100&q=80', // Sarah Jenkins
+                'rev-5': 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&h=100&q=80', // Hiroshi Tanaka
+                'rev-6': 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&h=100&q=80', // Sophia Lin
+                'rev-7': 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=100&h=100&q=80', // Liam Carter
+                'rev-8': 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=100&h=100&q=80', // Amara Okafor
+                'rev-9': 'https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?auto=format&fit=crop&w=100&h=100&q=80', // Mateo Silva
+              };
+              return avatars[id] || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(initials)}`;
+            };
+
+            // Custom high-energy tool tags & achievement labels
+            const getReviewTag = (id: string) => {
+              const tags: Record<string, { label: string; outcome: string; color: string }> = {
+                'rev-1': { label: '⚡ AI Resume Builder', outcome: '+$35k Salary Boost', color: 'bg-blue-950/40 text-blue-400 border border-blue-900/30' },
+                'rev-2': { label: '⚡ AI Resume Tailoring', outcome: 'Passed Screen in 12s', color: 'bg-purple-950/40 text-purple-400 border border-purple-900/30' },
+                'rev-3': { label: '⚡ AI Career Employee', outcome: 'Bypassed LinkedIn spam', color: 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/30' },
+                'rev-4': { label: '⚡ AI Interviewer Prep', outcome: 'Predicted 4/5 Qs', color: 'bg-amber-950/40 text-amber-400 border border-amber-900/30' },
+                'rev-5': { label: '⚡ AI Cover Letter Draft', outcome: 'Tailored Tone Aligned', color: 'bg-pink-950/40 text-pink-400 border border-pink-900/30' },
+                'rev-6': { label: '⚡ AI Resume Builder', outcome: 'Formed in 2 mins', color: 'bg-cyan-950/40 text-cyan-400 border border-cyan-900/30' },
+                'rev-7': { label: '⚡ AI Career Employee', outcome: 'Found Direct Roles', color: 'bg-teal-950/40 text-teal-400 border border-teal-900/30' },
+                'rev-8': { label: '⚡ AI Charity Pledge', outcome: '1 meal per active sub', color: 'bg-indigo-950/40 text-indigo-400 border border-indigo-900/30' },
+                'rev-9': { label: '⚡ AI ATS Bypass Engine', outcome: 'Hired in 9 Days!', color: 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/30' },
+              };
+              return tags[id] || { label: '⚡ AI Suite Helper', outcome: 'Verified success', color: 'bg-blue-950/40 text-blue-400 border border-blue-900/30' };
+            };
+
+            const tagInfo = getReviewTag(review.id);
+            const avatarUrl = getAvatarUrl(review.id, review.reviewerInitials);
+
+            return (
+              <div 
+                key={review.id} 
+                className="p-6 rounded-2xl bg-neutral-900/30 border border-neutral-900 hover:border-neutral-800 transition-all space-y-4 text-left relative overflow-hidden group hover:translate-y-[-2px] duration-300"
+              >
+                {/* Glowing subtle card gradient */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                
+                {/* Product tool tags */}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className={`text-[9px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full ${tagInfo.color}`}>
+                    {tagInfo.label}
+                  </span>
+                  <span className="text-[10px] font-bold text-emerald-400 font-mono animate-pulse bg-emerald-950/30 px-2 py-0.5 rounded-lg">
+                    {tagInfo.outcome}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-1 relative z-10">
+                  <div className="flex items-center gap-3">
+                    <img 
+                      src={avatarUrl} 
+                      alt={review.reviewerName}
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-full border border-neutral-800 object-cover shrink-0 shadow-inner"
+                    />
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">{review.reviewerName}</h4>
+                      <p className="text-[10px] text-neutral-500 font-medium">{review.role}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-white">{review.reviewerName}</h4>
-                    <p className="text-[10px] text-neutral-500">{review.role}</p>
+                  <div className="flex items-center gap-0.5 text-yellow-500">
+                    {Array.from({ length: review.rating }).map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-current" />
+                    ))}
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5 text-yellow-500">
-                  {Array.from({ length: review.rating }).map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                  ))}
+
+                <p className="text-xs text-neutral-300 leading-relaxed font-sans relative z-10 italic">
+                  "{review.content}"
+                </p>
+
+                <div className="flex justify-between items-center text-[9px] text-neutral-500 pt-3 border-t border-neutral-900 relative z-10">
+                  <span>Verified via {review.platform}</span>
+                  <span className="text-blue-400 font-semibold flex items-center gap-1">
+                    <CheckCircle2 className="w-2.5 h-2.5 text-blue-400" /> Professional Endorsement
+                  </span>
                 </div>
               </div>
-              <p className="text-xs text-neutral-400 leading-relaxed italic">
-                "{review.content}"
-              </p>
-              <div className="flex justify-between items-center text-[10px] text-neutral-500 pt-2 border-t border-neutral-900">
-                <span>Verified via {review.platform}</span>
-                <span className="text-blue-400">✓ Recommendation</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -822,112 +1217,47 @@ export default function Landing({ onNavigate }: { onNavigate: (path: string) => 
                 </div>
               </div>
 
-              {!showGoogleCustomInput ? (
-                <div className="space-y-2">
-                  <button 
-                    onClick={() => {
-                      signUp('Beshoymorkos00@gmail.com', 'Beshoy Morkos');
-                      setShowGoogleModal(false);
-                      setAuthMode(null);
-                      onNavigate('/onboarding');
-                    }}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-neutral-50 border border-neutral-100 transition-colors text-left group"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm shrink-0">
-                      B
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-neutral-800 group-hover:text-blue-600 transition-colors">Beshoy Morkos</p>
-                      <p className="text-[10px] text-neutral-500 truncate">Beshoymorkos00@gmail.com</p>
-                    </div>
-                    <span className="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-bold shrink-0">Primary</span>
-                  </button>
-
-                  <button 
-                    onClick={() => {
-                      signUp('guest@faithlyhire.com', 'Faithly Guest');
-                      setShowGoogleModal(false);
-                      setAuthMode(null);
-                      onNavigate('/onboarding');
-                    }}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-neutral-50 border border-neutral-100 transition-colors text-left group"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-sm shrink-0">
-                      G
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-neutral-800 group-hover:text-blue-600 transition-colors">Faithly Guest</p>
-                      <p className="text-[10px] text-neutral-500 truncate">guest@faithlyhire.com</p>
-                    </div>
-                  </button>
-
-                  <button 
-                    onClick={() => {
-                      setShowGoogleCustomInput(true);
-                    }}
-                    className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-neutral-50 border border-dashed border-neutral-200 hover:border-blue-300 transition-colors text-left"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-600 font-bold text-sm shrink-0">
-                      ＋
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-neutral-700">Use another account</p>
-                      <p className="text-[10px] text-neutral-400">Sign in with any other Google email</p>
-                    </div>
-                  </button>
+              <form 
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!googleCustomEmail) return;
+                  const name = googleCustomName || googleCustomEmail.split('@')[0];
+                  signUp(googleCustomEmail, name);
+                  setShowGoogleModal(false);
+                  setAuthMode(null);
+                  onNavigate('/onboarding');
+                }}
+                className="space-y-4 text-left"
+              >
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider font-mono">Google Email</label>
+                  <input 
+                    type="email" 
+                    required 
+                    autoFocus
+                    placeholder="name@gmail.com"
+                    value={googleCustomEmail}
+                    onChange={(e) => setGoogleCustomEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-blue-500 bg-neutral-50 text-neutral-900 shadow-inner"
+                  />
                 </div>
-              ) : (
-                <form 
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!googleCustomEmail) return;
-                    const name = googleCustomName || googleCustomEmail.split('@')[0];
-                    signUp(googleCustomEmail, name);
-                    setShowGoogleModal(false);
-                    setShowGoogleCustomInput(false);
-                    setAuthMode(null);
-                    onNavigate('/onboarding');
-                  }}
-                  className="space-y-4"
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider font-mono">Your Name (Optional)</label>
+                  <input 
+                    type="text" 
+                    placeholder="Jane Doe"
+                    value={googleCustomName}
+                    onChange={(e) => setGoogleCustomName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-blue-500 bg-neutral-50 text-neutral-900 shadow-inner"
+                  />
+                </div>
+                <button 
+                  type="submit"
+                  className="w-full py-3 rounded-xl bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
                 >
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-neutral-500 uppercase">Google Email</label>
-                    <input 
-                      type="email" 
-                      required 
-                      placeholder="you@gmail.com"
-                      value={googleCustomEmail}
-                      onChange={(e) => setGoogleCustomEmail(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-blue-500 bg-neutral-50"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-neutral-500 uppercase">Your Name (Optional)</label>
-                    <input 
-                      type="text" 
-                      placeholder="Jane Doe"
-                      value={googleCustomName}
-                      onChange={(e) => setGoogleCustomName(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-blue-500 bg-neutral-50"
-                    />
-                  </div>
-                  <div className="flex gap-2 pt-2">
-                    <button 
-                      type="button"
-                      onClick={() => setShowGoogleCustomInput(false)}
-                      className="flex-1 py-2.5 rounded-xl border border-neutral-200 hover:bg-neutral-50 text-neutral-600 text-xs font-semibold transition-colors"
-                    >
-                      Back
-                    </button>
-                    <button 
-                      type="submit"
-                      className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors"
-                    >
-                      Sign In
-                    </button>
-                  </div>
-                </form>
-              )}
+                  Continue with Google
+                </button>
+              </form>
 
               <p className="text-[9.5px] text-neutral-400 mt-6 text-center leading-relaxed">
                 To continue, Google will share your name, email address, profile picture, and language preference with FaithlyHire. See our <a href="#privacy" className="text-blue-500 hover:underline">Privacy Policy</a> and <a href="#terms" className="text-blue-500 hover:underline">Terms</a>.

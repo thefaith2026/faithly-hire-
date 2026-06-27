@@ -242,7 +242,7 @@ const RECRUITERS = [
 ];
 
 export default function InterviewPrep() {
-  const { jobs, savedJobs, addXp } = useApp();
+  const { jobs, savedJobs, addXp, user, activeResume } = useApp();
 
   const [activeTab, setActiveTab] = useState<'coaching' | 'elevator' | 'live'>('coaching');
 
@@ -262,6 +262,21 @@ export default function InterviewPrep() {
   const [detectedSkills, setDetectedSkills] = useState<string[]>(['Communication', 'Preparation']);
   const [scorecard, setScorecard] = useState<any>(null);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [isDrafting, setIsDrafting] = useState(false);
+  const [liveInterimText, setLiveInterimText] = useState('');
+  const [speechError, setSpeechError] = useState<string | null>(null);
+  
+  const [permissionStates, setPermissionStates] = useState<{
+    microphone: 'granted' | 'denied' | 'prompt' | 'unsupported';
+    camera: 'granted' | 'denied' | 'prompt' | 'unsupported';
+    speechRecognition: 'supported' | 'unsupported';
+    speechSynthesis: 'supported' | 'unsupported';
+  }>({
+    microphone: 'prompt',
+    camera: 'prompt',
+    speechRecognition: 'supported',
+    speechSynthesis: 'supported',
+  });
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -271,6 +286,50 @@ export default function InterviewPrep() {
   const isAnalyzingRef = useRef(isAnalyzing);
   const interviewActiveRef = useRef(interviewActive);
   const selectedRecruiterIdRef = useRef(selectedRecruiterId);
+
+  // Function to query permissions and check API support robustly
+  const checkHardwareAndPermissions = async () => {
+    const states = { ...permissionStates };
+
+    // 1. Check Speech Recognition Support
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    states.speechRecognition = SpeechRecognition ? 'supported' : 'unsupported';
+
+    // 2. Check Speech Synthesis Support
+    states.speechSynthesis = (typeof window !== 'undefined' && window.speechSynthesis) ? 'supported' : 'unsupported';
+
+    // 3. Query Permission States via Permissions API if available
+    if (navigator.permissions && navigator.permissions.query) {
+      try {
+        const micPermission = await navigator.permissions.query({ name: 'microphone' as any });
+        states.microphone = micPermission.state as any;
+        micPermission.onchange = () => {
+          setPermissionStates(prev => ({ ...prev, microphone: micPermission.state as any }));
+        };
+      } catch (err) {
+        console.warn("Unable to query mic state via permissions.query:", err);
+      }
+
+      try {
+        const camPermission = await navigator.permissions.query({ name: 'camera' as any });
+        states.camera = camPermission.state as any;
+        camPermission.onchange = () => {
+          setPermissionStates(prev => ({ ...prev, camera: camPermission.state as any }));
+        };
+      } catch (err) {
+        console.warn("Unable to query cam state via permissions.query:", err);
+      }
+    } else {
+      // Fallback if mediaDevices is not supported at all
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        states.microphone = 'unsupported';
+        states.camera = 'unsupported';
+      }
+    }
+
+    setPermissionStates(states);
+    return states;
+  };
 
   useEffect(() => {
     autoVoiceModeRef.current = autoVoiceMode;
@@ -288,7 +347,34 @@ export default function InterviewPrep() {
     selectedRecruiterIdRef.current = selectedRecruiterId;
   }, [selectedRecruiterId]);
 
+  // Run the hardware initialization check on mount
+  useEffect(() => {
+    checkHardwareAndPermissions();
+  }, []);
+
+  // Clean up speech synthesis and recognition on unmount
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {}
+      }
+    };
+  }, []);
+
   const speakText = (text: string) => {
+    // Stop speech recognition immediately to prevent feedback echo
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
+    }
+    setIsListening(false);
+
     if (isMuted) return;
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
@@ -336,63 +422,183 @@ export default function InterviewPrep() {
   };
 
   // Speech Recognition setup
+  const recognitionRef = useRef<any>(null);
+
   const startSpeechRecognition = (isAutoSubmit = false) => {
     if (isAnalyzingRef.current) return;
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+    setSpeechError(null);
+
+    // If already listening, stop it cleanly
+    if (isListening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (err) {
+        console.error("Error stopping speech recognition:", err);
+      }
+      setIsListening(false);
       return;
     }
-    const rec = new SpeechRecognition();
-    rec.continuous = false;
-    rec.interimResults = false;
-    rec.lang = 'en-US';
 
-    rec.onstart = () => {
-      setIsListening(true);
-    };
-
-    rec.onerror = (e: any) => {
-      console.error("Speech recognition error:", e);
-      setIsListening(false);
-    };
-
-    rec.onend = () => {
-      setIsListening(false);
-    };
-
-    rec.onresult = (event: any) => {
-      const text = event.results[0][0].transcript;
-      if (isAutoSubmit || autoVoiceModeRef.current) {
-        handleSendUserResponse(text);
-      } else {
-        setUserSpeechInput(text);
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setSpeechError("Speech recognition API is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+      return;
+    }
+    try {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {}
       }
-    };
 
-    rec.start();
+      const rec = new SpeechRecognition();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = 'en-US';
+
+      rec.onstart = () => {
+        setIsListening(true);
+        setSpeechError(null);
+      };
+
+      rec.onerror = (e: any) => {
+        console.warn("Speech recognition notice (expected in sandboxed iframe previews):", e);
+        setIsListening(false);
+        if (e.error === 'not-allowed') {
+          setSpeechError("Microphone permission blocked by browser sandbox. Click the camera/mic icon in your address bar to authorize, or open this page in a new tab.");
+        } else if (e.error === 'no-speech') {
+          // Quiet timeout - ignore
+        } else {
+          setSpeechError(`Microphone issue: ${e.error || 'Check system settings'}`);
+        }
+      };
+
+      rec.onend = () => {
+        setIsListening(false);
+        setLiveInterimText('');
+      };
+
+      rec.onresult = (event: any) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+        
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        
+        if (finalTranscript) {
+          setUserSpeechInput(prev => {
+            const cleanedPrev = prev.trim();
+            const separator = cleanedPrev ? ' ' : '';
+            return cleanedPrev + separator + finalTranscript;
+          });
+        }
+        
+        if (interimTranscript) {
+          setLiveInterimText(interimTranscript);
+        } else {
+          setLiveInterimText('');
+        }
+      };
+
+      recognitionRef.current = rec;
+      rec.start();
+    } catch (err: any) {
+      console.error("Failed to start speech recognition:", err);
+      setSpeechError("Could not start speech recognition: please verify your mic settings.");
+    }
   };
 
-  // Start Camera Stream
+  // Start Camera Stream with comprehensive checks and initialization
   const startCamera = async () => {
+    setSpeechError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setPermissionStates(prev => ({
+        ...prev,
+        camera: 'unsupported',
+        microphone: 'unsupported'
+      }));
+      setSpeechError("Media devices API is not supported in this environment or connection is not secure (HTTPS).");
+      return;
+    }
+
     try {
+      // First try to check available devices
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const hasVideo = devices.some(d => d.kind === 'videoinput');
+      const hasAudio = devices.some(d => d.kind === 'audioinput');
+
+      if (!hasVideo && !hasAudio) {
+        setSpeechError("No camera or microphone hardware detected on your device.");
+        setPermissionStates(prev => ({
+          ...prev,
+          camera: 'unsupported',
+          microphone: 'unsupported'
+        }));
+        return;
+      }
+
       // Request BOTH camera and audio stream so permissions are fully handled at once
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { width: 320, height: 240 }, 
-        audio: true 
+        video: hasVideo ? { width: 320, height: 240 } : false, 
+        audio: hasAudio ? true : false 
       });
+
       setCameraStream(stream);
-    } catch (err) {
-      console.warn("Camera and Mic permission denied or devices not found", err);
-      // Fallback: Try camera only
+      setPermissionStates(prev => ({
+        ...prev,
+        camera: hasVideo ? 'granted' : 'unsupported',
+        microphone: hasAudio ? 'granted' : 'unsupported'
+      }));
+      setSpeechError(null);
+    } catch (err: any) {
+      console.warn("Camera and Mic permission denied or devices not found:", err);
+      
+      const isNotAllowed = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError';
+      const isNotFoundError = err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError';
+      const isReadableError = err.name === 'NotReadableError' || err.name === 'TrackStartError';
+
+      if (isNotAllowed) {
+        setPermissionStates(prev => ({
+          ...prev,
+          camera: 'denied',
+          microphone: 'denied'
+        }));
+        setSpeechError("Microphone and Camera permission blocked by browser sandbox or system privacy settings. If you are viewing inside AI Studio, open this app in a New Tab to enable hardware access.");
+      } else if (isNotFoundError) {
+        setPermissionStates(prev => ({
+          ...prev,
+          camera: 'unsupported',
+          microphone: 'unsupported'
+        }));
+        setSpeechError("Hardware mic/camera not found. Please verify your system devices.");
+      } else if (isReadableError) {
+        setSpeechError("Your mic or webcam is already in use by another application (e.g., Zoom, Teams). Please close it and retry.");
+      } else {
+        setSpeechError(`Media device issue: ${err.message || 'Verification failed'}`);
+      }
+
+      // Fallback: Try camera only if dual failed
       try {
         const videoStream = await navigator.mediaDevices.getUserMedia({ 
           video: { width: 320, height: 240 }, 
           audio: false 
         });
         setCameraStream(videoStream);
+        setPermissionStates(prev => ({
+          ...prev,
+          camera: 'granted'
+        }));
       } catch (videoErr) {
-        console.error("Video-only stream also failed:", videoErr);
+        console.error("Video-only fallback stream also failed:", videoErr);
+        setPermissionStates(prev => ({
+          ...prev,
+          camera: 'denied'
+        }));
       }
     }
   };
@@ -405,6 +611,12 @@ export default function InterviewPrep() {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
+    }
+    setIsListening(false);
     setIsSpeaking(false);
   };
 
@@ -459,7 +671,49 @@ export default function InterviewPrep() {
     }
   };
 
+  const handleAutoDraftAnswer = async () => {
+    if (isAnalyzing || isDrafting) return;
+    setIsDrafting(true);
+    
+    // Find the latest question from the recruiter in the chat history
+    const latestQuestionMsg = [...sessionHistory].reverse().find(m => m.role === 'assistant');
+    const question = latestQuestionMsg ? latestQuestionMsg.text : "Tell me about yourself and your background.";
+
+    try {
+      const response = await fetch('/api/ai/live-interview/draft-answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          jobTitle: customTitle,
+          company: customCompany,
+          jobDescription: customDesc,
+          resumeSummary: activeResume?.summary || user?.tagline || '',
+          resumeSkills: activeResume?.skills || user?.skills || []
+        })
+      });
+      const data = await response.json();
+      if (data.answer) {
+        setUserSpeechInput(data.answer);
+        addXp(5, "Utilized AI Auto-Draft to formulate response");
+      }
+    } catch (err) {
+      console.error("Failed to auto-draft answer:", err);
+      setUserSpeechInput(`Given the core duties of the ${customTitle || 'position'} at ${customCompany || 'the company'}, I would leverage my background in ${activeResume?.skills?.[0] || 'problem solving'} to deliver high-quality scalable results on time.`);
+    } finally {
+      setIsDrafting(false);
+    }
+  };
+
   const handleSendUserResponse = async (textOverride?: string) => {
+    // Stop speech recognition immediately
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
+    }
+    setIsListening(false);
+
     const textToSend = textOverride !== undefined ? textOverride : userSpeechInput;
     if (!textToSend.trim() || isAnalyzing) return;
     
@@ -1296,15 +1550,84 @@ export default function InterviewPrep() {
                       />
                     </div>
 
-                    {/* Permissions and Audio Info Banner */}
-                    <div className="flex gap-3 bg-violet-950/20 border border-violet-900/30 p-4 rounded-2xl items-start">
-                      <BadgeInfo className="w-5 h-5 text-violet-400 shrink-0 mt-0.5" />
-                      <div className="text-xs text-neutral-300 space-y-1">
-                        <p className="font-bold text-white">Audio & Video permissions requested</p>
-                        <p className="text-neutral-400 leading-relaxed text-[11px]">
-                          Joining this call requests access to your local webcam (simulated) and microphone (requires permission to transcribe responses live). You can always mute/unmute at any point.
-                        </p>
+                    {/* Permissions and Audio Info Banner & Live Hardware Diagnostics checklist */}
+                    <div className="space-y-3 bg-neutral-900/60 border border-neutral-850 p-4 rounded-2xl text-left">
+                      <div className="flex gap-2 items-center text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        <BadgeInfo className="w-4 h-4 text-violet-400 shrink-0" />
+                        <span>System Hardware & Permissions Checklist</span>
                       </div>
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                        {/* Mic Status */}
+                        <div className="flex items-center gap-2.5 p-2 rounded-xl bg-neutral-950/60 border border-neutral-850">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
+                            permissionStates.microphone === 'granted' ? 'bg-green-500 animate-pulse' :
+                            permissionStates.microphone === 'denied' ? 'bg-red-500' :
+                            permissionStates.microphone === 'unsupported' ? 'bg-neutral-600' : 'bg-amber-500'
+                          }`} />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-neutral-300">Microphone Input</p>
+                            <p className="text-neutral-500 capitalize text-[10px] truncate">{permissionStates.microphone}</p>
+                          </div>
+                        </div>
+
+                        {/* Camera Status */}
+                        <div className="flex items-center gap-2.5 p-2 rounded-xl bg-neutral-950/60 border border-neutral-850">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
+                            permissionStates.camera === 'granted' ? 'bg-green-500 animate-pulse' :
+                            permissionStates.camera === 'denied' ? 'bg-red-500' :
+                            permissionStates.camera === 'unsupported' ? 'bg-neutral-600' : 'bg-amber-500'
+                          }`} />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-neutral-300">Webcam Feed</p>
+                            <p className="text-neutral-500 capitalize text-[10px] truncate">{permissionStates.camera}</p>
+                          </div>
+                        </div>
+
+                        {/* Speech Recognition Support */}
+                        <div className="flex items-center gap-2.5 p-2 rounded-xl bg-neutral-950/60 border border-neutral-850">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
+                            permissionStates.speechRecognition === 'supported' ? 'bg-green-500' : 'bg-red-500'
+                          }`} />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-neutral-300">Speech-To-Text (Transcribe)</p>
+                            <p className="text-neutral-500 capitalize text-[10px] truncate">{permissionStates.speechRecognition}</p>
+                          </div>
+                        </div>
+
+                        {/* Speech Synthesis Support */}
+                        <div className="flex items-center gap-2.5 p-2 rounded-xl bg-neutral-950/60 border border-neutral-850">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
+                            permissionStates.speechSynthesis === 'supported' ? 'bg-green-500' : 'bg-red-500'
+                          }`} />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-neutral-300">Text-To-Speech (Recruiter Voice)</p>
+                            <p className="text-neutral-500 capitalize text-[10px] truncate">{permissionStates.speechSynthesis}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Diagnostic actions */}
+                      <div className="flex gap-2 pt-1 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            checkHardwareAndPermissions();
+                            startCamera();
+                          }}
+                          className="px-2.5 py-1 text-[9px] bg-neutral-950 hover:bg-neutral-900 text-neutral-300 font-bold border border-neutral-800 rounded-lg transition-all cursor-pointer active:scale-95"
+                        >
+                          🔄 Check & Initialize Devices
+                        </button>
+                      </div>
+
+                      {/* Clear sandbox warning explanation if anything is blocked/unsupported */}
+                      {(permissionStates.microphone !== 'granted' || permissionStates.speechRecognition !== 'supported') && (
+                        <div className="p-2.5 rounded-xl bg-violet-950/20 border border-violet-900/30 text-[10px] leading-relaxed text-neutral-400">
+                          <p className="font-semibold text-violet-300 mb-1">💡 Iframe Sandbox Note:</p>
+                          Browsers restrict microphone access inside inline previews. To voice chat with Raj or Emily live, click <strong className="text-violet-400">Open in New Tab</strong> on the upper right corner of your toolbar.
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -1327,135 +1650,231 @@ export default function InterviewPrep() {
                 {/* Left Column: Big Zoom / Meet Video Screen (8 cols) */}
                 <div className="lg:col-span-8 space-y-4">
                   
-                  {/* Video Stage Frame */}
-                  <div className="relative aspect-video rounded-3xl bg-neutral-950 border border-neutral-900 overflow-hidden flex flex-col justify-between p-4 shadow-2xl">
+                  {/* Video Stage Frame (Side-by-Side Dual Stream Zoom Layout) */}
+                  <div className="relative rounded-3xl bg-neutral-950 border border-neutral-900 p-4 shadow-2xl flex flex-col gap-4">
                     
                     {/* Header bar overlay */}
-                    <div className="relative z-10 flex justify-between items-center bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-neutral-900 self-start">
+                    <div className="flex justify-between items-center bg-neutral-900/60 backdrop-blur-md px-4 py-2 rounded-2xl border border-neutral-850">
                       <div className="flex items-center gap-2">
                         <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></div>
-                        <span className="text-[10px] font-bold text-white uppercase tracking-wider">
-                          1080p Secure AI Recruiter Stream
+                        <span className="text-[10px] font-extrabold text-neutral-200 uppercase tracking-widest font-mono">
+                          1080p Dual Secure Call (Split Screen Feed)
                         </span>
+                      </div>
+                      <div className="text-[9px] font-bold text-[#8B5CF6] uppercase bg-violet-950/40 px-2 py-0.5 rounded border border-violet-900/30">
+                        HD Encrypted
                       </div>
                     </div>
 
-                    {/* Recruiter Big Center Image View with pulse effect */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-radial-gradient">
-                      <div className="relative">
-                        {/* Dynamic talking rings */}
-                        {isSpeaking && (
-                          <>
-                            <motion.div 
-                              className="absolute -inset-4 rounded-full border border-violet-500/30"
-                              animate={{ scale: [1, 1.4, 1.8], opacity: [0.6, 0.3, 0] }}
-                              transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
-                            />
-                            <motion.div 
-                              className="absolute -inset-8 rounded-full border border-violet-500/20"
-                              animate={{ scale: [1, 1.3, 1.6], opacity: [0.5, 0.2, 0] }}
-                              transition={{ duration: 2, delay: 0.6, repeat: Infinity, ease: "easeOut" }}
-                            />
-                          </>
-                        )}
-                        {isAnalyzing && (
-                          <div className="absolute inset-0 rounded-full border-4 border-[#8B5CF6] animate-ping opacity-60"></div>
-                        )}
+                    {/* Side-by-Side Split Video Streams Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full min-h-[280px] sm:min-h-[340px]">
+                      
+                      {/* Left Pane: Interviewer Stream (e.g. Rajeev, Sarah, etc.) */}
+                      <div className="relative bg-neutral-900 border border-neutral-850 rounded-2xl overflow-hidden flex flex-col items-center justify-center p-6 shadow-inner group">
+                        {/* Stream badge overlay */}
+                        <div className="absolute top-3 left-3 z-20 bg-red-600/90 text-white font-black text-[8px] uppercase px-2 py-0.5 rounded-md flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                          LIVE
+                        </div>
                         
-                        <motion.div 
-                          className="relative w-48 h-48 md:w-56 md:h-56 rounded-full overflow-hidden border-4 border-[#8B5CF6]/50 shadow-2xl z-10"
-                          animate={
-                            isAnalyzing
-                              ? { scale: [1, 1.02, 1], filter: "brightness(0.9)" }
-                              : isSpeaking
-                              ? { scale: [1, 1.04, 1.01, 1.03, 1], y: [0, -3, 1, -2, 0] }
-                              : { y: [0, -2, 0] }
-                          }
-                          transition={{
-                            duration: isAnalyzing ? 1.5 : isSpeaking ? 1.8 : 4,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                          }}
-                        >
-                          <img 
-                            src={RECRUITERS.find(r => r.id === selectedRecruiterId)?.image} 
-                            alt="Interviewer" 
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover" 
-                          />
-                        </motion.div>
-
-                        {/* Floating Active Voice Indicator */}
+                        {/* Background subtle gradient rings on speaker */}
                         {isSpeaking && (
-                          <div className="absolute inset-x-0 -bottom-6 flex justify-center items-end gap-1.5 h-10 pointer-events-none z-30">
-                            {Array.from({ length: 8 }).map((_, waveIdx) => (
-                              <motion.div
-                                key={waveIdx}
-                                className="w-1.5 bg-violet-400 rounded-full"
-                                animate={{ height: [12, Math.random() * 32 + 10, 12] }}
-                                transition={{ duration: 0.4 + Math.random() * 0.4, repeat: Infinity, ease: "easeInOut" }}
-                              />
-                            ))}
-                          </div>
+                          <div className="absolute inset-0 bg-radial-gradient-to-r from-violet-600/10 to-transparent pointer-events-none" />
                         )}
+
+                        <div className="relative z-10 flex flex-col items-center justify-center">
+                          {/* Dynamic talking rings */}
+                          {isSpeaking && (
+                            <>
+                              <motion.div 
+                                className="absolute -inset-4 rounded-full border-2 border-violet-500/30"
+                                animate={{ scale: [1, 1.3, 1.6], opacity: [0.6, 0.3, 0] }}
+                                transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+                              />
+                              <motion.div 
+                                className="absolute -inset-8 rounded-full border border-violet-500/15"
+                                animate={{ scale: [1, 1.25, 1.5], opacity: [0.5, 0.2, 0] }}
+                                transition={{ duration: 1.8, delay: 0.5, repeat: Infinity, ease: "easeOut" }}
+                              />
+                            </>
+                          )}
+                          {isAnalyzing && (
+                            <div className="absolute inset-0 rounded-full border-4 border-[#8B5CF6] animate-ping opacity-40"></div>
+                          )}
+                          
+                          <motion.div 
+                            className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-[#8B5CF6]/40 shadow-2xl z-10"
+                            animate={
+                              isAnalyzing
+                                ? { scale: [1, 1.02, 1], filter: "brightness(0.95)" }
+                                : isSpeaking
+                                ? { scale: [1, 1.05, 1.02, 1.04, 1], y: [0, -2, 1, -1, 0] }
+                                : { y: [0, -1, 0] }
+                            }
+                            transition={{
+                              duration: isAnalyzing ? 1.5 : isSpeaking ? 1.5 : 4,
+                              repeat: Infinity,
+                              ease: "easeInOut"
+                            }}
+                          >
+                            <img 
+                              src={RECRUITERS.find(r => r.id === selectedRecruiterId)?.image} 
+                              alt="Interviewer" 
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover" 
+                            />
+                          </motion.div>
+
+                          {/* Floating soundwave indicator below interviewer picture */}
+                          {isSpeaking && (
+                            <div className="flex justify-center items-end gap-1 mt-3 h-6 pointer-events-none">
+                              {Array.from({ length: 6 }).map((_, waveIdx) => (
+                                <motion.div
+                                  key={waveIdx}
+                                  className="w-1 bg-violet-400 rounded-full"
+                                  animate={{ height: [6, Math.random() * 20 + 6, 6] }}
+                                  transition={{ duration: 0.3 + Math.random() * 0.3, repeat: Infinity, ease: "easeInOut" }}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Bottom interviewer info bar overlay */}
+                        <div className="absolute bottom-3 left-3 right-3 z-10 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-xl border border-neutral-800 flex justify-between items-center">
+                          <div className="text-left">
+                            <p className="text-[10px] font-extrabold text-white">
+                              {RECRUITERS.find(r => r.id === selectedRecruiterId)?.name}
+                            </p>
+                            <p className="text-[8px] text-neutral-400 font-medium truncate max-w-[130px] sm:max-w-[200px]">
+                              {RECRUITERS.find(r => r.id === selectedRecruiterId)?.role}
+                            </p>
+                          </div>
+                          <span className="text-[7px] font-bold text-violet-400 bg-violet-950/55 px-1.5 py-0.5 rounded border border-violet-900/30 font-mono">
+                            INTERVIEWER
+                          </span>
+                        </div>
                       </div>
 
-                      {/* Speaking state subtitle text overlays */}
-                      <div className="absolute bottom-6 left-6 right-6 z-10 text-center">
-                        <p className="bg-black/80 backdrop-blur-md text-white text-xs sm:text-sm px-4 py-2 rounded-2xl border border-neutral-800 leading-relaxed max-w-xl mx-auto inline-block text-center whitespace-pre-line font-medium shadow-2xl">
+                      {/* Right Pane: Candidate Stream (You) */}
+                      <div className="relative bg-neutral-900 border border-neutral-850 rounded-2xl overflow-hidden flex flex-col items-center justify-center p-6 shadow-inner group">
+                        {/* Stream badge overlay */}
+                        <div className="absolute top-3 left-3 z-20 bg-emerald-600 text-white font-black text-[8px] uppercase px-2 py-0.5 rounded-md flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                          LIVE
+                        </div>
+
+                        {cameraStream ? (
+                          <div className="absolute inset-0 w-full h-full">
+                            <video 
+                              ref={videoRef} 
+                              autoPlay 
+                              playsInline 
+                              muted 
+                              className="w-full h-full object-cover transform -scale-x-100" 
+                            />
+                          </div>
+                        ) : (
+                          /* High-resolution Profile Picture Fallback so they always see their face side-by-side with Raj */
+                          <div className="relative z-10 flex flex-col items-center justify-center text-center">
+                            
+                            {/* Animated sound pulse if microphone is active */}
+                            {isListening && (
+                              <>
+                                <motion.div 
+                                  className="absolute -inset-4 rounded-full border-2 border-emerald-500/30"
+                                  animate={{ scale: [1, 1.3, 1.6], opacity: [0.6, 0.3, 0] }}
+                                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+                                />
+                                <motion.div 
+                                  className="absolute -inset-8 rounded-full border border-emerald-500/15"
+                                  animate={{ scale: [1, 1.25, 1.5], opacity: [0.5, 0.2, 0] }}
+                                  transition={{ duration: 1.5, delay: 0.4, repeat: Infinity, ease: "easeOut" }}
+                                />
+                              </>
+                            )}
+
+                            <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-emerald-500/40 shadow-2xl z-10 bg-neutral-950 flex items-center justify-center">
+                              {user?.avatarUrl ? (
+                                <img 
+                                  src={user.avatarUrl} 
+                                  alt="Candidate Profile" 
+                                  className="w-full h-full object-cover" 
+                                />
+                              ) : (
+                                <img 
+                                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200&h=200" 
+                                  alt="Candidate Professional Fallback Picture" 
+                                  className="w-full h-full object-cover" 
+                                />
+                              )}
+                            </div>
+
+                            {/* Camera request trigger / switcher helper */}
+                            <button
+                              onClick={startCamera}
+                              className="mt-3.5 px-3 py-1.5 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-800/40 text-[9px] font-black text-emerald-400 hover:text-white transition-all cursor-pointer z-20 active:scale-95"
+                            >
+                              🎥 Activate Webcam Feed
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Floating live mic transcription wave overlay */}
+                        {isListening && (
+                          <div className="absolute bottom-16 left-3 right-3 z-20 flex items-center gap-1.5 bg-red-600/95 backdrop-blur-md px-2.5 py-1 rounded-xl text-[8px] font-extrabold text-white uppercase tracking-widest border border-red-500 self-center max-w-max mx-auto shadow-lg animate-pulse">
+                            <div className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                            <span>Mic Picking Up Voice</span>
+                            <div className="flex gap-0.5 h-2.5 items-end ml-1">
+                              {Array.from({ length: 4 }).map((_, uIdx) => (
+                                <motion.div
+                                  key={uIdx}
+                                  className="w-0.5 bg-white rounded-full"
+                                  animate={{ height: [3, Math.random() * 9 + 3, 3] }}
+                                  transition={{ duration: 0.2 + Math.random() * 0.2, repeat: Infinity }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Bottom candidate info bar overlay */}
+                        <div className="absolute bottom-3 left-3 right-3 z-10 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-xl border border-neutral-800 flex justify-between items-center">
+                          <div className="text-left">
+                            <p className="text-[10px] font-extrabold text-white">
+                              {user?.name || "Beshoy"} (You)
+                            </p>
+                            <p className="text-[8px] text-neutral-400 font-medium">
+                              Candidate Assessment
+                            </p>
+                          </div>
+                          <span className="text-[7px] font-bold text-emerald-400 bg-emerald-950/55 px-1.5 py-0.5 rounded border border-emerald-900/30 font-mono">
+                            CANDIDATE
+                          </span>
+                        </div>
+                      </div>
+
+                    </div>
+
+                    {/* Dedicated glassmorphism subtitle text overlay underneath the feeds */}
+                    <div className="bg-neutral-900/80 backdrop-blur-md px-4 py-3 rounded-2xl border border-neutral-850 flex items-start gap-2.5 shadow-xl">
+                      <div className="text-xs shrink-0 bg-violet-950/60 text-violet-400 w-5 h-5 rounded-lg flex items-center justify-center border border-violet-900/40 font-black font-mono">
+                        CC
+                      </div>
+                      <div className="text-left flex-1 min-w-0">
+                        <p className="text-[11px] font-extrabold text-[#8B5CF6] uppercase tracking-wider mb-0.5">
+                          {sessionHistory[sessionHistory.length - 1]?.role === 'assistant' 
+                            ? `${RECRUITERS.find(r => r.id === selectedRecruiterId)?.name} (Speaking)`
+                            : `Listening to your voice...`}
+                        </p>
+                        <p className="text-xs text-neutral-200 font-medium leading-relaxed">
                           {sessionHistory[sessionHistory.length - 1]?.role === 'assistant' 
                             ? sessionHistory[sessionHistory.length - 1]?.text 
-                            : `Listening to you...`}
+                            : `The micro-listening wave is active. Speak clearly into your mic, or toggle standard hands-free mode.`}
                         </p>
                       </div>
                     </div>
 
-                    {/* Bottom-right User Self Web-cam picture-in-picture View */}
-                    <div className="absolute bottom-4 right-4 w-36 h-24 sm:w-44 sm:h-32 rounded-2xl overflow-hidden bg-neutral-900 border-2 border-neutral-800 shadow-xl z-20 flex items-center justify-center">
-                      {cameraStream ? (
-                        <div className="relative w-full h-full">
-                          <video 
-                            ref={videoRef} 
-                            autoPlay 
-                            playsInline 
-                            muted 
-                            className="w-full h-full object-cover transform -scale-x-100" 
-                          />
-                          {isListening && (
-                            <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-red-600/95 backdrop-blur-sm px-1.5 py-0.5 rounded text-[8px] font-bold text-white uppercase tracking-wider">
-                              <div className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                              <span>Mic Active</span>
-                              <div className="flex gap-0.5 h-3 items-end ml-1">
-                                {Array.from({ length: 4 }).map((_, uIdx) => (
-                                  <motion.div
-                                    key={uIdx}
-                                    className="w-0.5 bg-white rounded-full"
-                                    animate={{ height: [4, Math.random() * 12 + 4, 4] }}
-                                    transition={{ duration: 0.3 + Math.random() * 0.3, repeat: Infinity }}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="text-center space-y-1 p-2">
-                          <User className="w-5 h-5 text-neutral-600 mx-auto" />
-                          <p className="text-[8px] text-neutral-500 font-semibold uppercase tracking-widest leading-none">Self Camera</p>
-                          <p className="text-[7px] text-neutral-600 font-medium">Permission Needed</p>
-                        </div>
-                      )}
-                      <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm px-1.5 py-0.5 rounded text-[8px] text-white font-bold uppercase tracking-widest">
-                        You
-                      </div>
-                    </div>
-
-                    {/* Bottom label overlay */}
-                    <div className="relative z-10 flex justify-between items-center w-full mt-auto pointer-events-none">
-                      <div className="bg-black/50 px-3 py-1 rounded-lg text-[10px] text-white font-bold border border-neutral-900">
-                        Interviewer: {RECRUITERS.find(r => r.id === selectedRecruiterId)?.name}
-                      </div>
-                    </div>
                   </div>
 
                   {/* Active controls bar */}
@@ -1474,8 +1893,24 @@ export default function InterviewPrep() {
                           {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                         </button>
 
+                        <button
+                          onClick={() => {
+                            const latestAsst = [...sessionHistory].reverse().find(m => m.role === 'assistant');
+                            if (latestAsst) {
+                              speakText(latestAsst.text);
+                            } else {
+                              const recruiter = RECRUITERS.find(r => r.id === selectedRecruiterId);
+                              if (recruiter) speakText(recruiter.greetingText);
+                            }
+                          }}
+                          className="p-3 rounded-xl border border-neutral-850 bg-neutral-950 text-neutral-400 hover:text-white transition-all cursor-pointer"
+                          title="Repeat Recruiter's Question"
+                        >
+                          <RefreshCw className="w-4 h-4" />
+                        </button>
+
                         <div className="text-xs text-neutral-400 font-medium">
-                          {isMuted ? "Recruiter muted" : "Voice enabled"}
+                          {isMuted ? "Recruiter muted" : "Voice active"}
                         </div>
                       </div>
 
@@ -1586,7 +2021,28 @@ export default function InterviewPrep() {
                     </div>
 
                     <div className="space-y-2 pt-2 border-t border-neutral-900">
-                      {/* Micro transcription live text */}
+                      {/* Live Speech Recognition Error / Sandbox Permission Warning */}
+                      {speechError && (
+                        <div className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-900/40 text-[10px] text-amber-300 leading-normal space-y-1">
+                          <p className="font-bold flex items-center gap-1">
+                            ⚠️ Microphone Sandbox Notice
+                          </p>
+                          <p className="text-neutral-400 leading-relaxed text-[9px]">
+                            Secure preview environments block mic access inside iframes. 
+                            <strong className="text-white block mt-1">💡 Solutions:</strong>
+                            1. Open this app in a <strong className="text-violet-400">New Tab</strong> to enable real-time mic input.
+                            2. Or use <strong className="text-violet-400">AI Draft</strong> below to simulate a high-fidelity verbal response.
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Micro transcription live interim text feedback */}
+                      {liveInterimText && (
+                        <div className="p-2 bg-neutral-950 rounded-xl border border-neutral-900 text-[10px] text-neutral-400 font-medium italic animate-pulse">
+                          🎙️ Live hearing: <span className="text-white">"{liveInterimText}"</span>
+                        </div>
+                      )}
+
                       <textarea
                         rows={2}
                         value={userSpeechInput}
@@ -1595,28 +2051,44 @@ export default function InterviewPrep() {
                         className="w-full bg-neutral-950 border border-neutral-850 rounded-xl px-3 py-2 text-xs text-neutral-300 resize-none focus:outline-none focus:border-[#8B5CF6]"
                       />
 
-                      <div className="grid grid-cols-5 gap-2">
+                      <div className="grid grid-cols-6 gap-2">
                         {/* Audio Dictate Mic button */}
                         <button
                           type="button"
-                          onClick={startSpeechRecognition}
-                          className={`col-span-2 py-2 rounded-xl border flex items-center justify-center gap-1.5 text-[10px] font-bold transition-all cursor-pointer ${
+                          onClick={() => startSpeechRecognition()}
+                          className={`col-span-2 py-2 rounded-xl border flex items-center justify-center gap-1 text-[9px] font-bold transition-all cursor-pointer ${
                             isListening 
-                              ? 'bg-red-600 border-red-500 text-white animate-pulse' 
+                              ? 'bg-red-600 border-red-500 text-white animate-pulse font-extrabold' 
                               : 'bg-neutral-950 border-neutral-850 text-neutral-400 hover:text-white hover:bg-neutral-900'
                           }`}
                         >
-                          <Mic className="w-3.5 h-3.5" />
-                          {isListening ? 'Listening...' : 'Tap to Speak'}
+                          <Mic className="w-3 h-3" />
+                          {isListening ? 'Listening...' : 'Speak'}
+                        </button>
+
+                        {/* AI Auto-Draft response */}
+                        <button
+                          type="button"
+                          onClick={handleAutoDraftAnswer}
+                          disabled={isAnalyzing || isDrafting}
+                          className="col-span-2 py-2 rounded-xl bg-violet-950/40 border border-violet-900/40 text-violet-400 hover:text-white hover:bg-violet-900/50 disabled:opacity-50 text-[9px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                          title="Generate a perfect answer based on your resume"
+                        >
+                          {isDrafting ? (
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Sparkles className="w-3 h-3" />
+                          )}
+                          {isDrafting ? 'Drafting...' : 'AI Draft'}
                         </button>
 
                         <button
-                          onClick={handleSendUserResponse}
-                          disabled={!userSpeechInput.trim() || isAnalyzing}
-                          className="col-span-3 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7c4df2] disabled:opacity-50 text-white font-bold text-[10px] flex items-center justify-center gap-1.5 cursor-pointer"
+                          onClick={() => handleSendUserResponse()}
+                          disabled={!userSpeechInput.trim() || isAnalyzing || isDrafting}
+                          className="col-span-2 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7c4df2] disabled:opacity-50 text-white font-bold text-[9px] flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
-                          Send Response
+                          Send
                         </button>
                       </div>
                     </div>

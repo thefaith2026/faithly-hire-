@@ -98,7 +98,7 @@ ${resumeText}
     const parsed = cleanAndParseJSON(response.text || '{}');
     res.json(parsed);
   } catch (error: any) {
-    console.error('Resume Parse Error (using robust fallback):', error);
+    console.warn('Resume Parse Notice (using robust fallback):', error?.message || error);
     const lines = (resumeText || '').split('\n').map((l: string) => l.trim()).filter(Boolean);
     const emailMatch = (resumeText || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
     const phoneMatch = (resumeText || '').match(/(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
@@ -161,7 +161,7 @@ app.post('/api/ai/summary-improve', async (req, res) => {
 
     res.json({ improved: response.text?.trim() });
   } catch (error: any) {
-    console.error('Summary Improve Error (using robust fallback):', error);
+    console.warn('Summary Improve Notice (using robust fallback):', error?.message || error);
     const fallbackImproved = `${summary || 'Experienced software practitioner with a proven background in modular application design.'} Dedicated to optimizing component lifecycles, accelerating system integrations, and delivering clean, accessible web products that align with user-centric key metrics.`;
     res.json({ improved: fallbackImproved });
   }
@@ -190,7 +190,7 @@ Return only the enhanced bullet points, using markdown asterisk format (one per 
 
     res.json({ enhanced: response.text?.trim() });
   } catch (error: any) {
-    console.error('Enhance Bullets Error (using robust fallback):', error);
+    console.warn('Enhance Bullets Notice (using robust fallback):', error?.message || error);
     const rawBullets = (bullets || '').split('\n').filter(Boolean);
     const enhancedList = rawBullets.map((b: string) => {
       const text = b.replace(/^[\s*-]+/, '').trim();
@@ -257,7 +257,7 @@ ${jobPosting}
     const parsed = cleanAndParseJSON(response.text || '{}');
     res.json(parsed);
   } catch (error: any) {
-    console.error('Resume Tailor Error (using robust fallback):', error);
+    console.warn('Resume Tailor Notice (using robust fallback):', error?.message || error);
     const tailored = {
       summary: `${resume?.summary || 'Highly analytical software engineer.'} Custom-tailored to exceed expectations. Focuses on building scalable features, driving developer velocity, and implementing precise design requirements.`,
       skills: Array.from(new Set([...(resume?.skills || []), 'System Architecture', 'Agile Methodologies', 'Performance Profiling'])),
@@ -356,7 +356,7 @@ Return only the text content of the letter. Do not include markdown code block c
 
     res.json({ letter: response.text?.trim() });
   } catch (error: any) {
-    console.error('Cover Letter Error (using robust fallback):', error);
+    console.warn('Cover Letter Notice (using robust fallback):', error?.message || error);
     if (assetType === 'LinkedIn Outreach') {
       res.json({ letter: `Hi! I saw the open ${job?.title || 'role'} at ${job?.company || 'Company'}. Given my background in ${resume?.skills?.[0] || 'software engineering'} and building high-performance systems, I believe my skills match perfectly. I'd love to connect and ask 2 quick questions about your team's current development focus. Let me know if you have 5 minutes!` });
     } else if (assetType === 'Cold Referral Email') {
@@ -403,7 +403,7 @@ Return a JSON array of objects with exactly this schema:
     const parsed = cleanAndParseJSON(response.text || '[]');
     res.json({ questions: parsed });
   } catch (error: any) {
-    console.error('Prep Questions Error (using robust fallback):', error);
+    console.warn('Prep Questions Notice (using robust fallback):', error?.message || error);
     
     // Mathematically endless 1,000+ question synthesizer fallback based on job details
     const scenarioHooks = [
@@ -504,7 +504,7 @@ Return a JSON object with this schema:
     const parsed = cleanAndParseJSON(response.text || '{}');
     res.json(parsed);
   } catch (error: any) {
-    console.error('Grade Answer Error (using robust fallback):', error);
+    console.warn('Grade Answer Notice (using robust fallback):', error?.message || error);
     const grading = {
       feedback: "Your response displays a solid technical understanding of the core question. You successfully outlined the primary obstacles and clearly explained your thought process.",
       starRating: 4,
@@ -853,6 +853,33 @@ app.get('/api/jobs/greenhouse', async (req, res) => {
 });
 
 // 9. AI Live Interview Start
+app.post('/api/ai/live-interview/draft-answer', async (req, res) => {
+  const { question, jobTitle, company, jobDescription, resumeSummary, resumeSkills } = req.body || {};
+  try {
+    const prompt = `
+You are an expert candidate drafting a perfect mock interview response.
+Question: "${question}"
+Target Role: "${jobTitle || 'Selected Position'}" at "${company || 'this company'}"
+Job Description: "${jobDescription || ''}"
+Candidate Background Summary: "${resumeSummary || ''}"
+Candidate Core Skills: "${(resumeSkills || []).join(', ')}"
+
+Draft a highly realistic, professional, spoken-style answer using the STAR method (Situation, Task, Action, Result) if applicable. Keep it conversational, confident, and concise (around 80-120 words). Act as if speaking live on a Zoom/Meet video call. Do not add any bracketed text, meta-commentary, or introductory remarks. Just return the raw spoken answer text.
+`;
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash',
+      contents: prompt,
+    });
+    res.json({ answer: response.text?.trim() });
+  } catch (err) {
+    console.warn("Auto draft answer notice (using robust fallback):", err);
+    res.json({
+      answer: `Given the core duties of the ${jobTitle || 'position'} at ${company || 'your company'}, I would leverage my background in ${resumeSkills?.[0] || 'problem solving'} and front-end architectures to align with key stakeholders, design clean solutions, and ensure we measure success quantitatively to deliver high-quality results on time.`
+    });
+  }
+});
+
+// 10. AI Live Interview Start
 app.post('/api/ai/live-interview/start', async (req, res) => {
   const { jobTitle, company, jobDescription, recruiterName, recruiterPersona } = req.body || {};
   try {
@@ -881,7 +908,7 @@ Return a JSON object:
     const parsed = cleanAndParseJSON(response.text || '{}');
     res.json(parsed);
   } catch (error: any) {
-    console.error('Live Interview Start Error:', error);
+    console.warn('Live Interview Start Notice (falling back to simulation due to quota/network constraints):', error?.message || error);
     res.json({
       greeting: `Hi there! I'm ${recruiterName || 'your interviewer'}. Thanks for joining today's session. I'm excited to learn more about your experience. To kick things off, could you walk me through your background and share what motivated you to apply for the ${jobTitle || 'position'}?`
     });
@@ -909,7 +936,7 @@ Candidate's latest response:
 "${userMessage || ''}"
 
 Tasks:
-1. Provide a highly natural, realistic spoken reply as ${recruiterName}. Acknowledge their latest answer briefly, and then ask exactly ONE relevant, sharp, or strategic follow-up question. Keep your speech concise and realistic (60-90 words, 2-3 sentences max) as if spoken live on Zoom.
+1. Provide a highly natural, realistic spoken reply as ${recruiterName}. Acknowledge their latest answer briefly, and then ask exactly ONE relevant, sharp, or strategic follow-up question. Keep your speech extremely concise and rapid (max 30-45 words total, 1-2 short sentences max) as if spoken live on Zoom. Responses must be extremely fast and crisp to prevent lag!
 2. Provide a constructive, objective micro-feedback coaching tip for their latest answer (e.g., "Good, but you can improve by using the STAR method to quantify results").
 3. Detect up to 3 core skills they demonstrated in their response (e.g., ["React", "State Management", "Leadership"]).
 
@@ -932,7 +959,7 @@ Return a JSON object matching this schema:
     const parsed = cleanAndParseJSON(response.text || '{}');
     res.json(parsed);
   } catch (error: any) {
-    console.error('Live Interview Chat Error:', error);
+    console.warn('Live Interview Chat Notice (falling back to simulation due to quota/network constraints):', error?.message || error);
     res.json({
       reply: "That is very interesting. Could you expand more on how you handled the team alignment during that project?",
       feedback: "Great summary of your role. To improve, try structure your answer using the STAR format (Situation, Task, Action, Result) and mention specific outcomes.",
@@ -990,7 +1017,7 @@ Return a JSON object matching this schema:
     const parsed = cleanAndParseJSON(response.text || '{}');
     res.json(parsed);
   } catch (error: any) {
-    console.error('Live Interview Report Error:', error);
+    console.warn('Live Interview Report Notice (falling back to simulation due to quota/network constraints):', error?.message || error);
     res.json({
       score: 82,
       starRating: 4,

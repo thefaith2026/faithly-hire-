@@ -206,3 +206,33 @@
   background-color: #ffffff !important;
   border-color: #e5e7eb !important;
 }
+
+/* Real-time Ticker & Scrolling Animations with hardware acceleration */
+@keyframes marquee-ltr {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0%, 0, 0); }
+}
+
+@keyframes marquee-vertical {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: marquee-ltr 6s linear infinite;
+}
+
+.animate-marquee-vertical {
+  display: flex;
+  flex-direction: column;
+  height: max-content;
+  animation: marquee-vertical 5s linear infinite;
+}
+
+.animate-marquee-ltr:hover,
+.animate-marquee-vertical:hover {
+  animation-play-state: paused;
+}
+

@@ -103,7 +103,7 @@ const PRESETS: BreathingTechnique[] = [
   {
     id: 'sigh',
     name: 'Physiological Sigh (Huberman Decompressor)',
-    inhale: 4, // Simulated double intake
+    inhale: 4,
     holdIn: 1,
     exhale: 6,
     holdOut: 0,
@@ -183,16 +183,371 @@ const PRESETS: BreathingTechnique[] = [
     benefits: 'Decelerates rapid heart rate, stabilizes gut stress, and restores a warm sense of safety.',
     category: 'Vagus Focus',
     color: 'fuchsia'
+  },
+  {
+    id: 'kapalabhati',
+    name: 'Kapalabhati (Skull Shining Purification)',
+    inhale: 1,
+    holdIn: 0,
+    exhale: 1,
+    holdOut: 0,
+    description: 'Active rapid abdominal exhalations paired with effortless passive inhalations to cleanse airways.',
+    benefits: 'Clears cranial sinuses, spikes oxygen perfusion, and wakes up sleepy brain centers.',
+    category: 'Pranayama',
+    color: 'sky'
+  },
+  {
+    id: 'bhastrika',
+    name: 'Bhastrika (Bellows Fire Engine)',
+    inhale: 2,
+    holdIn: 0,
+    exhale: 2,
+    holdOut: 0,
+    description: 'Equal and forceful inhalation and exhalation that mimics a blacksmith’s bellows inflating.',
+    benefits: 'Creates organic internal heat, stimulates abdominal organs, and relieves mental lethargy.',
+    category: 'Vitality',
+    color: 'red'
+  },
+  {
+    id: 'anuloma',
+    name: 'Anuloma Viloma (Nostril Balance)',
+    inhale: 4,
+    holdIn: 4,
+    exhale: 8,
+    holdOut: 0,
+    description: 'Alternate nostril breathing with retention designed to balance left and right cerebral hemispheres.',
+    benefits: 'Soothes nervous irritability, balances logical & creative energy, and lowers stress.',
+    category: 'Brain Balance',
+    color: 'purple'
+  },
+  {
+    id: 'nadishodhana',
+    name: 'Nadi Shodhana Channel Purifier',
+    inhale: 5,
+    holdIn: 5,
+    exhale: 5,
+    holdOut: 5,
+    description: 'Deep energy channel purification using structured symmetric four-part breathing cycles.',
+    benefits: 'Promotes complete system equilibrium, calms high-friction thoughts, and clears energetic blockages.',
+    category: 'Meditation',
+    color: 'teal'
+  },
+  {
+    id: 'sheetali',
+    name: 'Sheetali (Cooling Thermal Release)',
+    inhale: 4,
+    holdIn: 2,
+    exhale: 4,
+    holdOut: 0,
+    description: 'Inhaling deeply through a rolled tongue, holding briefly, and exhaling softly through the nose.',
+    benefits: 'Cools the physical body, calms anger or high temper, and reduces digestive heat.',
+    category: 'De-Stress',
+    color: 'cyan'
+  },
+  {
+    id: 'bhramari',
+    name: 'Bhramari (Humming Bee Calm)',
+    inhale: 4,
+    holdIn: 0,
+    exhale: 8,
+    holdOut: 0,
+    description: 'Creating a resonant humming bee sound deep in the throat during long, slow exhalations.',
+    benefits: 'Instantly calms agitated brainwaves, relaxes cranial tension, and self-soothes.',
+    category: 'Rapid Calm',
+    color: 'yellow'
+  },
+  {
+    id: 'ujjayi',
+    name: 'Ujjayi (Ocean Whispering Breath)',
+    inhale: 5,
+    holdIn: 0,
+    exhale: 5,
+    holdOut: 0,
+    description: 'Slightly contracting the glottis to produce a soft whispering ocean wave sound in the throat.',
+    benefits: 'Anchors attention during physical posture work, builds lung capacity, and induces tranquility.',
+    category: 'Heart Sync',
+    color: 'emerald'
+  },
+  {
+    id: 'suryabhedana',
+    name: 'Suryabhedana (Solar Vitality Inhale)',
+    inhale: 4,
+    holdIn: 4,
+    exhale: 4,
+    holdOut: 0,
+    description: 'Inhaling strictly through the right (pingala) solar nostril and exhaling through the left.',
+    benefits: 'Stimulates physical vigor, increases sympathetic drive, and clears sluggishness.',
+    category: 'Vitality',
+    color: 'orange'
+  },
+  {
+    id: 'chandrabhedana',
+    name: 'Chandrabhedana (Lunar Mind Chillout)',
+    inhale: 4,
+    holdIn: 4,
+    exhale: 4,
+    holdOut: 0,
+    description: 'Inhaling strictly through the left (ida) lunar nostril and exhaling through the right.',
+    benefits: 'Quiets racing thoughts, prompts immediate sleepiness, and releases built-up heat.',
+    category: 'Deep Sleep',
+    color: 'blue'
+  },
+  {
+    id: 'kundalini',
+    name: 'Pranic Spark Firebreath (Kundalini)',
+    inhale: 1,
+    holdIn: 1,
+    exhale: 1,
+    holdOut: 1,
+    description: 'Rapid, lightweight rhythmic diaphragmatic pulses to move stagnant energy along the spine.',
+    benefits: 'Sparks creative momentum, releases stored emotional blocks, and sharpens visual focus.',
+    category: 'Recharge',
+    color: 'pink'
+  },
+  {
+    id: 'adhdfocus',
+    name: 'ADHD Cognitive Focus Anchor',
+    inhale: 6,
+    holdIn: 3,
+    exhale: 6,
+    holdOut: 3,
+    description: 'Symmetric long pacing with brief anchoring retentions to settle chaotic sensory input.',
+    benefits: 'Improves active working memory, halts mental scanning, and deepens study performance.',
+    category: 'Vagus Focus',
+    color: 'indigo'
+  },
+  {
+    id: 'creative',
+    name: 'Divergent Flow Creative Expansion',
+    inhale: 3,
+    holdIn: 4,
+    exhale: 5,
+    holdOut: 2,
+    description: 'Asymmetrical cycles featuring extended exhalations to stimulate relaxed, lateral thinking loops.',
+    benefits: 'Facilitates creative brainstorming, unlocks visual design paths, and drops defensiveness.',
+    category: 'Brain Balance',
+    color: 'violet'
+  },
+  {
+    id: 'anxietymelt',
+    name: 'Acute Panic & Anxiety Melter',
+    inhale: 2,
+    holdIn: 0,
+    exhale: 6,
+    holdOut: 2,
+    description: 'A brief gasping inhale followed immediately by a long, slow sighing mouth-exhalation.',
+    benefits: 'Triggers absolute vagal brake, slows heart palpitation, and halts hyperventilating cycles.',
+    category: 'De-Stress',
+    color: 'rose'
+  },
+  {
+    id: 'zenmonk',
+    name: 'Traditional Zen Monks Breath',
+    inhale: 7,
+    holdIn: 2,
+    exhale: 7,
+    holdOut: 2,
+    description: 'Extremely slow, deliberate intervals mimicking traditional zazen meditation masters.',
+    benefits: 'Induces ultimate stillness, resets ego boundaries, and deepens profound self-awareness.',
+    category: 'Meditation',
+    color: 'indigo'
+  },
+  {
+    id: 'tummo',
+    name: 'Pranic Heat Resonator (Tummo Core)',
+    inhale: 3,
+    holdIn: 4,
+    exhale: 3,
+    holdOut: 0,
+    description: 'Ancient Himalayan breathwork designed to trigger thermogenesis and release inner metabolic heat.',
+    benefits: 'Raises cellular temperature, fortifies the immune system, and clears grogginess.',
+    category: 'Tummo Core',
+    color: 'rose'
+  },
+  {
+    id: 'somaticgut',
+    name: 'Somatic Gut-Brain Connector',
+    inhale: 5,
+    holdIn: 3,
+    exhale: 6,
+    holdOut: 1,
+    description: 'Establishes direct bi-directional signaling between abdominal nerve plexuses and the brain.',
+    benefits: 'Eases physical tension, reduces stomach butterflies, and centers intuition.',
+    category: 'Vagus Focus',
+    color: 'emerald'
+  },
+  {
+    id: 'shield',
+    name: 'Overwhelm Grounding Shield',
+    inhale: 3,
+    holdIn: 3,
+    exhale: 7,
+    holdOut: 2,
+    description: 'Creates an immediate physiological barrier against intense environmental overload and loud sensory inputs.',
+    benefits: 'Stabilizes fight-or-flight reactions, anchors personal space, and restores focus.',
+    category: 'De-Stress',
+    color: 'indigo'
+  },
+  {
+    id: 'ignition',
+    name: 'Morning Ignition Vitality Impulse',
+    inhale: 5,
+    holdIn: 1,
+    exhale: 2,
+    holdOut: 1,
+    description: 'A swift, active respiratory jumpstart to oxygenate cerebral channels first thing in the morning.',
+    benefits: 'Pumps fresh oxygen to executive brain regions and boosts focus.',
+    category: 'Vitality',
+    color: 'orange'
+  },
+  {
+    id: 'perfreset',
+    name: 'Mid-Day High-Performance Reset',
+    inhale: 4,
+    holdIn: 2,
+    exhale: 4,
+    holdOut: 2,
+    description: 'Symmetric cognitive balancing block designed to offset the mid-afternoon screen fatigue slump.',
+    benefits: 'Combats screen exhaustion, re-lubricates visual tracking, and boosts patience.',
+    category: 'Brain Balance',
+    color: 'cyan'
+  },
+  {
+    id: 'solfeggio',
+    name: 'Solfeggio Frequency Harmonic Sync',
+    inhale: 5,
+    holdIn: 5,
+    exhale: 5,
+    holdOut: 5,
+    description: 'A perfectly resonant 4-part circle synchronizing bio-electric oscillations with natural frequencies.',
+    benefits: 'Increases heart-lung coherence and delivers deep cellular calming.',
+    category: 'Heart Sync',
+    color: 'violet'
+  },
+  {
+    id: 'silence',
+    name: 'Transcendental Silence Anchor',
+    inhale: 6,
+    holdIn: 4,
+    exhale: 8,
+    holdOut: 4,
+    description: 'Extremely slow breathing cycle with substantial holds to access quiet baseline awareness states.',
+    benefits: 'Decelerates mental static, unlocks profound insights, and calms cortisol.',
+    category: 'Meditation',
+    color: 'blue'
+  },
+  {
+    id: 'decompress',
+    name: 'Deep Sensory Decompressor',
+    inhale: 5,
+    holdIn: 0,
+    exhale: 7,
+    holdOut: 3,
+    description: 'A cooling, continuous breath that immediately decreases cerebral blood pressure spikes.',
+    benefits: 'Calms temple tension, eases tight shoulder muscles, and stops racing thoughts.',
+    category: 'Rapid Calm',
+    color: 'teal'
+  },
+  {
+    id: 'sleepway',
+    name: 'Micro-Sleep Sleepway Loader',
+    inhale: 4,
+    holdIn: 6,
+    exhale: 8,
+    holdOut: 2,
+    description: 'A powerful heavy respiratory formula designed to prep melatonin pathways for immediate deep sleep.',
+    benefits: 'Flushes brain pathways of high-alert signals, prompting instant relaxation.',
+    category: 'Deep Sleep',
+    color: 'fuchsia'
+  },
+  {
+    id: 'catalyst',
+    name: 'Executive Decision Catalyst',
+    inhale: 4,
+    holdIn: 4,
+    exhale: 4,
+    holdOut: 0,
+    description: 'Sharply balanced, equal-length focus intervals to align immediate logical and tactical thinking.',
+    benefits: 'Increases processing speed under tight deadlines and clears cognitive panic.',
+    category: 'Brain Balance',
+    color: 'lime'
+  },
+  {
+    id: 'flush',
+    name: 'Emotional Flush & Purge',
+    inhale: 3,
+    holdIn: 1,
+    exhale: 5,
+    holdOut: 3,
+    description: 'Structured exhalations to actively dump stale, static somatic energy accumulated throughout the day.',
+    benefits: 'Releases negative workspace stress and resets your mood baseline.',
+    category: 'Recharge',
+    color: 'pink'
+  },
+  {
+    id: 'thirdeye',
+    name: 'Pranayama Third-Eye Focus',
+    inhale: 5,
+    holdIn: 3,
+    exhale: 5,
+    holdOut: 3,
+    description: 'A traditional advanced pranayama cycle that channels pranic energy directly up to the prefrontal cortex.',
+    benefits: 'Stimulates clear visualization, enhances intuition, and improves logical focus.',
+    category: 'Pranayama',
+    color: 'teal'
+  },
+  {
+    id: 'chest',
+    name: 'Somatic Chest Release',
+    inhale: 4,
+    holdIn: 3,
+    exhale: 6,
+    holdOut: 0,
+    description: 'Targeted rib-cage and intercostal expansion sequences to release physical tightness in the chest.',
+    benefits: 'Enhances absolute lung capacity and physically relieves heavy tightness.',
+    category: 'Somatic',
+    color: 'amber'
+  },
+  {
+    id: 'pulmonary',
+    name: 'Endurance Pulmonary Stretcher',
+    inhale: 6,
+    holdIn: 6,
+    exhale: 6,
+    holdOut: 6,
+    description: 'A super-symmetric heavy respiratory cycle to stretch deep diaphragmatic fibers and improve oxygen limits.',
+    benefits: 'Optimizes oxygen absorption, relaxes deep intercostals, and builds stamina.',
+    category: 'Somatic',
+    color: 'amber'
+  },
+  {
+    id: 'zazen',
+    name: 'Zazen Deep Silence Integration',
+    inhale: 8,
+    holdIn: 2,
+    exhale: 8,
+    holdOut: 2,
+    description: 'The ultimate slow zazen breathing masterclass to fully merge with the current moment.',
+    benefits: 'Deepens profound self-awareness, reduces visual static, and unlocks serenity.',
+    category: 'Meditation',
+    color: 'emerald'
   }
 ];
 
-// Custom GABIT Breathing Focus Game with 11 working presets + Custom Form Creator
-function BreathingGame({ addXp, triggerConfetti, playSynthSound }: { 
+// Custom GABIT Breathing Focus Game with 25 working presets + Custom Form Creator
+function BreathingGame({ 
+  addXp, 
+  triggerConfetti, 
+  playSynthSound,
+  activeTechnique,
+  setActiveTechnique
+}: { 
   addXp: (xp: number, action: string) => void;
   triggerConfetti: (type: string) => void;
   playSynthSound: (freq: number, type: 'sine' | 'square' | 'triangle', dur: number) => void;
+  activeTechnique: BreathingTechnique;
+  setActiveTechnique: (tech: BreathingTechnique) => void;
 }) {
-  const [activeTechnique, setActiveTechnique] = useState<BreathingTechnique>(PRESETS[0]);
   const [customTechniques, setCustomTechniques] = useState<BreathingTechnique[]>([]);
   const [showCreator, setShowCreator] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -458,8 +813,8 @@ function BreathingGame({ addXp, triggerConfetti, playSynthSound }: {
           <span className="text-[10px] uppercase tracking-widest bg-gradient-to-r from-neutral-800 to-neutral-700 text-white font-black px-2.5 py-1 rounded-full shadow border border-neutral-600 inline-block mb-1.5">
             GABIT Premium Mind
           </span>
-          <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-            <Activity className="w-4 h-4 text-emerald-400 animate-pulse" /> Zen Breathing Coach
+          <h3 className="text-sm font-black flex items-center gap-1.5 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(16,185,129,0.35)]">
+            <Activity className="w-4 h-4 text-emerald-400 animate-pulse shrink-0" /> Zen Breathe Focus Coach
           </h3>
           <p className="text-[10px] text-neutral-400">Increase oxygenation, de-escalate anxiety, and reset mental clarity in real-time.</p>
         </div>
@@ -844,12 +1199,15 @@ function BreathingGame({ addXp, triggerConfetti, playSynthSound }: {
               </p>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2.5 w-full items-center">
               <button
                 onClick={handleStart}
-                className={`flex-1 ${scheme.bg.replace('/20', '') || 'bg-emerald-600'} hover:opacity-90 text-white text-xs font-bold py-3 px-5 rounded-xl shadow-2xl flex items-center justify-center gap-1.5 transition-all cursor-pointer border border-white/10`}
+                className={`flex-1 relative overflow-hidden group/btn ${scheme.bg.replace('/20', '') || 'bg-emerald-600'} hover:brightness-110 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)] text-white text-xs font-bold py-3.5 px-6 rounded-xl shadow-2xl flex items-center justify-center gap-2 transition-all cursor-pointer border border-white/20 active:scale-[0.98]`}
               >
-                <Play className="w-4 h-4 fill-current" /> Start Focus Session ({sessionDuration}s)
+                <Play className="w-4 h-4 fill-current transition-transform duration-300 group-hover/btn:scale-110" /> 
+                <span className="font-extrabold">Start Focus Session ({sessionDuration}s)</span>
+                {/* Custom sliding sheen overlay */}
+                <span className="absolute inset-0 w-[50%] bg-white/10 skew-x-12 -translate-x-[150%] transition-transform duration-1000 ease-out group-hover/btn:translate-x-[250%]" />
               </button>
               
               <button
@@ -859,10 +1217,10 @@ function BreathingGame({ addXp, triggerConfetti, playSynthSound }: {
                   setShowDropdown(false);
                   playSynthSound(392, 'sine', 0.1);
                 }}
-                className="bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white px-4 py-3 rounded-xl border border-neutral-800 text-xs font-bold transition-all cursor-pointer"
+                className="bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white px-4.5 py-3.5 rounded-xl border border-neutral-800 text-xs font-bold transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
                 title="Create custom formula"
               >
-                <Sliders className="w-4 h-4" />
+                <Sliders className="w-4.5 h-4.5" />
               </button>
             </div>
           </div>
@@ -871,6 +1229,750 @@ function BreathingGame({ addXp, triggerConfetti, playSynthSound }: {
     </div>
   );
 }
+
+// Interactive Zen Sandbox & Focus Mini-Games
+function ZenSandboxGames({
+  addXp,
+  triggerConfetti,
+  playSynthSound
+}: {
+  addXp: (xp: number, action: string) => void;
+  triggerConfetti: (type: string) => void;
+  playSynthSound: (freq: number, type: 'sine' | 'square' | 'triangle', dur: number) => void;
+}) {
+  const [activeTab, setActiveTab] = useState<'sand' | 'hrv' | 'sequencer' | 'gratitude' | 'vagal'>('sand');
+
+  // 1. Sand Garden State
+  const [sandGrid, setSandGrid] = useState<string[]>(Array(36).fill('░░'));
+  const [rakeCount, setRakeCount] = useState(0);
+
+  const rakeCell = (idx: number) => {
+    if (sandGrid[idx] !== '🌀') {
+      const newGrid = [...sandGrid];
+      newGrid[idx] = '🌀';
+      setSandGrid(newGrid);
+      setRakeCount(c => c + 1);
+      playSynthSound(528 + (idx * 10), 'sine', 0.1);
+      
+      const filledCount = newGrid.filter(c => c === '🌀').length;
+      if (filledCount === 36) {
+        addXp(120, "Zen Landscaping Masterpiece Completed");
+        triggerConfetti("normal");
+        playSynthSound(880, 'sine', 0.5);
+      } else if (filledCount % 9 === 0) {
+        addXp(15, `Raked Zen Garden Path (${filledCount}/36)`);
+      }
+    }
+  };
+
+  const clearSand = () => {
+    setSandGrid(Array(36).fill('░░'));
+    setRakeCount(0);
+    playSynthSound(396, 'sine', 0.3);
+  };
+
+  // 2. HRV Sync Game State
+  const [targetBeatTime, setTargetBeatTime] = useState<number>(Date.now());
+  const [hrvScore, setHrvScore] = useState(0);
+  const [lastRating, setLastRating] = useState<'PERFECT' | 'GOOD' | 'EARLY' | 'LATE' | 'NONE'>('NONE');
+  const [pulseScale, setPulseScale] = useState(1.0);
+  const [beatCount, setBeatCount] = useState(0);
+
+  useEffect(() => {
+    let timer: any;
+    if (activeTab === 'hrv') {
+      const pulseLoop = () => {
+        setTargetBeatTime(Date.now());
+        setPulseScale(1.4);
+        playSynthSound(82.41, 'sine', 0.15); // Low E2 note
+        setTimeout(() => {
+          setPulseScale(1.0);
+        }, 250);
+        setBeatCount(b => b + 1);
+        timer = setTimeout(pulseLoop, 1500); // 1.5s interval
+      };
+      timer = setTimeout(pulseLoop, 800);
+    }
+    return () => clearTimeout(timer);
+  }, [activeTab]);
+
+  const handleHrvTap = () => {
+    const tapTime = Date.now();
+    const diff = Math.abs(tapTime - targetBeatTime);
+    
+    let rating: 'PERFECT' | 'GOOD' | 'EARLY' | 'LATE' = 'LATE';
+    let addedScore = 0;
+    let xpAwarded = 0;
+
+    if (diff < 150) {
+      rating = 'PERFECT';
+      addedScore = 120;
+      xpAwarded = 20;
+      playSynthSound(528, 'sine', 0.15);
+    } else if (diff < 320) {
+      rating = 'GOOD';
+      addedScore = 60;
+      xpAwarded = 10;
+      playSynthSound(440, 'sine', 0.1);
+    } else {
+      rating = tapTime < targetBeatTime ? 'EARLY' : 'LATE';
+      addedScore = 15;
+      playSynthSound(220, 'sine', 0.08);
+    }
+
+    setLastRating(rating);
+    setHrvScore(s => s + addedScore);
+    if (xpAwarded > 0) {
+      addXp(xpAwarded, `HRV Resonant Beat Sync (${rating})`);
+    }
+  };
+
+  // 3. Solfeggio Sequencer State
+  const [seqGrid, setSeqGrid] = useState<boolean[][]>([
+    [false, false, false, false], // 528Hz
+    [false, false, false, false], // 417Hz
+    [false, false, false, false], // 396Hz
+    [false, false, false, false]  // 639Hz
+  ]);
+  const [seqActive, setSeqActive] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const freqMap = [528, 417, 396, 639];
+  const rowNames = ['528Hz Transformation', '417Hz Change', '396Hz Liberation', '639Hz Connection'];
+
+  const toggleSeqCell = (rowIdx: number, colIdx: number) => {
+    const newGrid = seqGrid.map((row, r) => 
+      row.map((cell, c) => r === rowIdx && c === colIdx ? !cell : cell)
+    );
+    setSeqGrid(newGrid);
+    playSynthSound(freqMap[rowIdx], 'sine', 0.15);
+    addXp(2, "Programmed Solfeggio Sequencer Node");
+  };
+
+  useEffect(() => {
+    let timer: any;
+    if (seqActive && activeTab === 'sequencer') {
+      const tick = () => {
+        setCurrentStep(step => {
+          const nextStep = (step + 1) % 4;
+          seqGrid.forEach((row, rowIdx) => {
+            if (row[nextStep]) {
+              playSynthSound(freqMap[rowIdx], 'sine', 0.35);
+            }
+          });
+          return nextStep;
+        });
+        timer = setTimeout(tick, 450);
+      };
+      timer = setTimeout(tick, 450);
+    }
+    return () => clearTimeout(timer);
+  }, [seqActive, seqGrid, activeTab]);
+
+  // 4. Gratitude Words State
+  const GRATITUDE_WORDS = [
+    { word: 'PEACE', x: '10%', y: '15%', color: 'text-emerald-400' },
+    { word: 'GRATITUDE', x: '55%', y: '25%', color: 'text-violet-400' },
+    { word: 'STILLNESS', x: '25%', y: '65%', color: 'text-blue-400' },
+    { word: 'PATIENCE', x: '70%', y: '70%', color: 'text-amber-400' },
+    { word: 'CLARITY', x: '5%', y: '45%', color: 'text-cyan-400' },
+    { word: 'RESILIENCE', x: '45%', y: '50%', color: 'text-pink-400' },
+    { word: 'JOY', x: '35%', y: '10%', color: 'text-teal-400' },
+  ];
+  const [gratitudeWords, setGratitudeWords] = useState(GRATITUDE_WORDS);
+  const [auraLevel, setAuraLevel] = useState(0);
+  const [auraComplete, setAuraComplete] = useState(false);
+
+  const collectWord = (word: string) => {
+    if (auraLevel < 100) {
+      setAuraLevel(prev => {
+        const next = Math.min(prev + 15, 100);
+        if (next === 100 && !auraComplete) {
+          setAuraComplete(true);
+          addXp(150, "Shield of Gratitude Fully Charged!");
+          triggerConfetti("normal");
+          playSynthSound(963, 'sine', 0.5);
+        }
+        return next;
+      });
+      playSynthSound(396 + (auraLevel * 4), 'sine', 0.15);
+      addXp(10, `Embraced Focus Thought: ${word}`);
+
+      setGratitudeWords(prev => prev.filter(w => w.word !== word));
+      setTimeout(() => {
+        const matchingWord = GRATITUDE_WORDS.find(w => w.word === word);
+        if (matchingWord) {
+          const randX = Math.floor(Math.random() * 80) + '%';
+          const randY = Math.floor(Math.random() * 75) + '%';
+          setGratitudeWords(old => [...old, { ...matchingWord, x: randX, y: randY }]);
+        }
+      }, 1500);
+    }
+  };
+
+  const resetGratitude = () => {
+    setAuraLevel(0);
+    setAuraComplete(false);
+    setGratitudeWords(GRATITUDE_WORDS);
+    playSynthSound(220, 'sine', 0.2);
+  };
+
+  return (
+    <div className="p-5 bg-neutral-900/40 border border-neutral-900 rounded-3xl space-y-4 flex flex-col h-full min-h-[480px]">
+      {/* Mini-Tabs Header */}
+      <div className="flex justify-between items-center border-b border-neutral-900 pb-2 flex-wrap gap-2">
+        <span className="text-[10px] text-[#8B5CF6] font-extrabold uppercase tracking-widest flex items-center gap-1">
+          🎮 Zen Sandbox Games
+        </span>
+        <span className="text-[8px] px-1.5 py-0.2 rounded bg-neutral-950 font-mono text-neutral-400">
+          Interactive
+        </span>
+      </div>
+
+      {/* Mini Navigation Bar */}
+      <div className="grid grid-cols-5 gap-1 bg-neutral-950 p-1 rounded-xl border border-neutral-850">
+        <button
+          onClick={() => { playSynthSound(330, 'sine', 0.05); setActiveTab('sand'); }}
+          className={`py-1.5 rounded-lg text-[9px] font-bold text-center transition-all cursor-pointer ${
+            activeTab === 'sand' ? 'bg-emerald-600 text-white' : 'text-neutral-500 hover:text-neutral-300'
+          }`}
+          title="Zen Sand Garden"
+        >
+          🏜️ Sand
+        </button>
+        <button
+          onClick={() => { playSynthSound(330, 'sine', 0.05); setActiveTab('hrv'); }}
+          className={`py-1.5 rounded-lg text-[9px] font-bold text-center transition-all cursor-pointer ${
+            activeTab === 'hrv' ? 'bg-rose-600 text-white' : 'text-neutral-500 hover:text-neutral-300'
+          }`}
+          title="HRV Heart Sync Matcher"
+        >
+          💓 Pulse
+        </button>
+        <button
+          onClick={() => { playSynthSound(330, 'sine', 0.05); setActiveTab('sequencer'); }}
+          className={`py-1.5 rounded-lg text-[9px] font-bold text-center transition-all cursor-pointer ${
+            activeTab === 'sequencer' ? 'bg-blue-600 text-white' : 'text-neutral-500 hover:text-neutral-300'
+          }`}
+          title="Solfeggio Soundbath"
+        >
+          ✨ Sound
+        </button>
+        <button
+          onClick={() => { playSynthSound(330, 'sine', 0.05); setActiveTab('gratitude'); }}
+          className={`py-1.5 rounded-lg text-[9px] font-bold text-center transition-all cursor-pointer ${
+            activeTab === 'gratitude' ? 'bg-violet-600 text-white' : 'text-neutral-500 hover:text-neutral-300'
+          }`}
+          title="Gratitude Shield"
+        >
+          💭 Vibe
+        </button>
+        <button
+          onClick={() => { playSynthSound(330, 'sine', 0.05); setActiveTab('vagal'); }}
+          className={`py-1.5 rounded-lg text-[9px] font-bold text-center transition-all cursor-pointer ${
+            activeTab === 'vagal' ? 'bg-amber-600 text-white' : 'text-neutral-500 hover:text-neutral-300'
+          }`}
+          title="Vagal Physiology Coach"
+        >
+          🌸 Info
+        </button>
+      </div>
+
+      {/* Mini Game Body */}
+      <div className="flex-1 flex flex-col justify-between">
+        
+        {/* Game 1: Zen Sand Garden */}
+        {activeTab === 'sand' && (
+          <div className="space-y-3 flex-1 flex flex-col justify-between animate-in fade-in duration-200">
+            <div>
+              <h5 className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                🏜️ Zen Sand Raker Garden
+              </h5>
+              <p className="text-[9px] text-neutral-400 leading-normal">
+                Click or drag across the grid cells below to rake lines into the sacred sand. Achieve complete layout peace.
+              </p>
+            </div>
+
+            {/* 6x6 Interactive Grid */}
+            <div className="grid grid-cols-6 gap-1.5 p-2 bg-amber-950/10 border border-amber-900/20 rounded-2xl mx-auto w-full max-w-[220px]">
+              {sandGrid.map((cell, idx) => (
+                <button
+                  key={idx}
+                  onMouseEnter={(e) => { if (e.buttons === 1) rakeCell(idx); }}
+                  onClick={() => rakeCell(idx)}
+                  className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-mono transition-all duration-300 cursor-pointer ${
+                    cell === '🌀' 
+                      ? 'bg-amber-600/30 text-amber-300 border border-amber-500/30 scale-105 rotate-12' 
+                      : 'bg-neutral-950/60 hover:bg-neutral-900 border border-neutral-850 text-neutral-600'
+                  }`}
+                >
+                  {cell}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex justify-between items-center pt-2">
+              <span className="text-[9px] font-bold text-neutral-400">
+                🌱 Rake strokes: <strong className="text-emerald-400">{rakeCount}</strong>
+              </span>
+              <button
+                onClick={clearSand}
+                className="px-2 py-1 text-[9px] bg-neutral-950 hover:bg-neutral-900 text-neutral-300 border border-neutral-850 rounded-lg font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+              >
+                Clear Garden
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Game 2: HRV Heart Sync Matcher */}
+        {activeTab === 'hrv' && (
+          <div className="space-y-4 flex-1 flex flex-col justify-between animate-in fade-in duration-200">
+            <div>
+              <h5 className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                💓 HRV Pulse-Matching Target
+              </h5>
+              <p className="text-[9px] text-neutral-400 leading-normal">
+                Synchronize tactile motor responses with physiological flow. Click <strong>TAP SYNC</strong> at peak contraction.
+              </p>
+            </div>
+
+            {/* Animated Pulsing Heart Canvas */}
+            <div className="flex flex-col items-center justify-center p-4 bg-neutral-950/50 border border-neutral-850 rounded-2xl relative overflow-hidden h-32">
+              <div 
+                style={{ transform: `scale(${pulseScale})` }} 
+                className="w-12 h-12 rounded-full bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-rose-400 text-xl transition-all duration-150 shadow-[0_0_20px_rgba(244,63,94,0.3)]"
+              >
+                ❤️
+              </div>
+              <span className="text-[8px] font-mono text-neutral-500 mt-2">
+                Beating intervals: 1.5s
+              </span>
+            </div>
+
+            {/* TAP button and ratings */}
+            <div className="space-y-2">
+              <button
+                onClick={handleHrvTap}
+                className="w-full py-2 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-[10px] font-black uppercase rounded-xl shadow shadow-rose-950 border border-rose-500 cursor-pointer transition-all active:scale-95"
+              >
+                🎯 Tap to Match Rate
+              </button>
+              
+              <div className="flex justify-between items-center text-[9px]">
+                <span className="text-neutral-400">
+                  Resonance score: <strong className="text-rose-400">{hrvScore}</strong>
+                </span>
+                <span className={`font-black uppercase text-[10px] tracking-widest px-1.5 py-0.5 rounded ${
+                  lastRating === 'PERFECT' ? 'text-green-400 bg-green-950/20' :
+                  lastRating === 'GOOD' ? 'text-blue-400 bg-blue-950/20' :
+                  lastRating === 'EARLY' ? 'text-amber-400 bg-amber-950/20' :
+                  lastRating === 'LATE' ? 'text-orange-400 bg-orange-950/20' : 'text-neutral-500'
+                }`}>
+                  {lastRating}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Game 3: Solfeggio Soundbath Sequencer */}
+        {activeTab === 'sequencer' && (
+          <div className="space-y-3 flex-1 flex flex-col justify-between animate-in fade-in duration-200">
+            <div>
+              <h5 className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                ✨ Solfeggio Sequencer Board
+              </h5>
+              <p className="text-[9px] text-neutral-400 leading-normal">
+                Create therapeutic chord patterns. Grid steps loop continuously when active.
+              </p>
+            </div>
+
+            {/* Matrix Board */}
+            <div className="space-y-2">
+              <div className="grid grid-cols-4 gap-1 mx-auto w-full max-w-[200px]">
+                {seqGrid.map((row, rowIdx) => (
+                  <div key={rowIdx} className="contents">
+                    {row.map((active, colIdx) => {
+                      const isCurrentStep = colIdx === currentStep && seqActive;
+                      return (
+                        <button
+                          key={`${rowIdx}-${colIdx}`}
+                          onClick={() => toggleSeqCell(rowIdx, colIdx)}
+                          className={`aspect-square rounded-lg flex flex-col items-center justify-center cursor-pointer transition-all ${
+                            active 
+                              ? 'bg-blue-600/30 text-blue-300 border border-blue-500' 
+                              : isCurrentStep 
+                              ? 'bg-neutral-800 border border-neutral-700 text-neutral-300' 
+                              : 'bg-neutral-950/60 border border-neutral-850 hover:bg-neutral-900 text-neutral-700'
+                          }`}
+                          title={`${rowNames[rowIdx]} Step ${colIdx + 1}`}
+                        >
+                          <span className="text-[9px] font-mono font-bold">{freqMap[rowIdx]}</span>
+                          <span className={`w-1 h-1 rounded-full mt-0.5 ${active ? 'bg-blue-400 animate-pulse' : 'bg-transparent'}`} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+
+              {/* Steps indicators */}
+              <div className="flex justify-center gap-4.5 text-[8px] font-mono text-neutral-500 max-w-[200px] mx-auto">
+                {[1, 2, 3, 4].map((step, idx) => (
+                  <span key={step} className={currentStep === idx && seqActive ? 'text-blue-400 font-extrabold' : ''}>
+                    S{step}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Start/Stop Sequencer */}
+            <button
+              onClick={() => {
+                setSeqActive(!seqActive);
+                playSynthSound(528, 'sine', 0.25);
+              }}
+              className={`w-full py-2 text-[10px] font-black uppercase tracking-wider rounded-xl cursor-pointer transition-all active:scale-95 border ${
+                seqActive 
+                  ? 'bg-blue-600 border-blue-500 text-white shadow shadow-blue-950' 
+                  : 'bg-neutral-950 border-neutral-850 text-neutral-400 hover:text-white'
+              }`}
+            >
+              {seqActive ? '⏹️ Pause Sequence' : '▶️ Trigger Sound Bath'}
+            </button>
+          </div>
+        )}
+
+        {/* Game 4: Gratitude Vibe Shield */}
+        {activeTab === 'gratitude' && (
+          <div className="space-y-3 flex-1 flex flex-col justify-between animate-in fade-in duration-200">
+            <div>
+              <h5 className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                💭 Gratitude Vibe Shield
+              </h5>
+              <p className="text-[9px] text-neutral-400 leading-normal">
+                Click floating positive cognitive thoughts to construct your radiant defensive mind barrier.
+              </p>
+            </div>
+
+            {/* Canvas with floating words */}
+            <div className="bg-neutral-950/50 border border-neutral-850 rounded-2xl h-36 relative overflow-hidden">
+              {gratitudeWords.map((item, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => collectWord(item.word)}
+                  style={{ left: item.x, top: item.y }}
+                  className={`absolute px-2 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[9px] font-bold cursor-pointer transition-all active:scale-90 hover:scale-105 select-none ${item.color}`}
+                >
+                  ✨ {item.word}
+                </button>
+              ))}
+
+              {gratitudeWords.length === 0 && (
+                <div className="absolute inset-0 flex items-center justify-center text-[10px] text-neutral-500 animate-pulse">
+                  Word particles recharging...
+                </div>
+              )}
+            </div>
+
+            {/* Aura level gauge */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center text-[9px]">
+                <span className="text-neutral-400">Vibe Shield Aura:</span>
+                <span className="text-violet-400 font-bold">{auraLevel}%</span>
+              </div>
+              <div className="w-full bg-neutral-950 rounded-full h-1.5 overflow-hidden border border-neutral-850">
+                <div 
+                  className="bg-gradient-to-r from-violet-500 via-pink-500 to-emerald-500 h-1.5 transition-all duration-300"
+                  style={{ width: `${auraLevel}%` }}
+                />
+              </div>
+
+              {auraComplete && (
+                <div className="flex justify-between items-center pt-1.5">
+                  <span className="text-[9px] font-black text-emerald-400 uppercase tracking-wide">
+                    👑 SHIELD STABILIZED (+150 XP)
+                  </span>
+                  <button
+                    onClick={resetGratitude}
+                    className="text-[8px] text-neutral-500 hover:text-white underline"
+                  >
+                    Recharge Again
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: Vagal Physiology Info */}
+        {activeTab === 'vagal' && (
+          <div className="space-y-3 flex-1 flex flex-col justify-between animate-in fade-in duration-200">
+            <div>
+              <h5 className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                🌸 Vagal Nerve Physiology
+              </h5>
+              <p className="text-[10px] text-neutral-400 leading-relaxed">
+                Regular daily practice resets cortisol, raises baseline focus scores, and improves executive vocal control during high-pressure panels.
+              </p>
+            </div>
+
+            <div className="p-3 bg-neutral-950 border border-neutral-850 rounded-2xl space-y-2">
+              <span className="text-[8px] font-extrabold text-amber-400 uppercase tracking-wider block">
+                🧠 Cardiovascular Harmony
+              </span>
+              <p className="text-[9px] text-neutral-300 leading-normal">
+                Practicing slow 4-sec inhalation and 6-sec exhalation boosts natural HRV (Heart Rate Variability) ranges, lowering cardiovascular adrenaline load within 60 seconds.
+              </p>
+            </div>
+
+            <div className="text-[8px] text-neutral-500 italic text-center leading-normal">
+              Part of the Faithly Games suite designed to harmonize mind & mechanical focus.
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+// 20 Premium Procedural Synthesizer Compositions for Shuffling / Playback
+interface AmbientTrack {
+  id: string;
+  name: string;
+  emoji: string;
+  notes: number[];
+  tempo: number; // millisecond intervals
+  waveType: 'sine' | 'square' | 'triangle';
+  description: string;
+  decay: number; // in seconds
+  gain: number; // multiplier
+}
+
+const AMBIENT_TRACKS: AmbientTrack[] = [
+  {
+    id: 'zen-gardens',
+    name: 'Zen Gardens',
+    emoji: '🌸',
+    notes: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], // C Major Pentatonic
+    tempo: 1800,
+    waveType: 'sine',
+    decay: 2.5,
+    gain: 0.03,
+    description: 'Ultra-low resonance and pure sine waves for spatial mindfulness.'
+  },
+  {
+    id: 'cyber-alley',
+    name: 'Cyberpunk Alley',
+    emoji: '🌆',
+    notes: [110.00, 130.81, 146.83, 164.81, 196.00, 220.00], // A Minor Low Pentatonic
+    tempo: 1200,
+    waveType: 'triangle',
+    decay: 1.5,
+    gain: 0.02,
+    description: 'Steady digital pulse with warm undercurrents for active flow state.'
+  },
+  {
+    id: 'deep-space',
+    name: 'Deep Space Orbit',
+    emoji: '🛰️',
+    notes: [349.23, 392.00, 440.00, 523.25, 587.33, 698.46], // F Major Pentatonic
+    tempo: 2200,
+    waveType: 'sine',
+    decay: 3.5,
+    gain: 0.02,
+    description: 'Ethereal cosmic waves sliding into empty spaces. Extremely relaxing.'
+  },
+  {
+    id: 'mountain-rise',
+    name: 'Mountain Sunrise',
+    emoji: '🏔️',
+    notes: [293.66, 329.63, 392.00, 440.00, 587.33, 659.25], // G Major High Pentatonic
+    tempo: 1600,
+    waveType: 'sine',
+    decay: 2.2,
+    gain: 0.03,
+    description: 'Crisp morning chimes that inspire long focus sprints.'
+  },
+  {
+    id: 'rainforest',
+    name: 'Rainforest Canopy',
+    emoji: '🌧️',
+    notes: [392.00, 440.00, 493.88, 587.33, 659.25, 783.99], // G Major Pentatonic
+    tempo: 1000,
+    waveType: 'sine',
+    decay: 1.0,
+    gain: 0.025,
+    description: 'Rapid organic drops of high frequency chimes mimicking mountain rain.'
+  },
+  {
+    id: 'neon-pulse',
+    name: 'Neon Horizon',
+    emoji: '✨',
+    notes: [164.81, 196.00, 220.00, 246.94, 293.66, 329.63], // E Minor Pentatonic
+    tempo: 1400,
+    waveType: 'triangle',
+    decay: 1.8,
+    gain: 0.025,
+    description: 'Brisk glowing focus notes designed to silence wandering thoughts.'
+  },
+  {
+    id: 'ocean-abyss',
+    name: 'Ocean Abyss',
+    emoji: '🌊',
+    notes: [123.47, 146.83, 164.81, 196.00, 220.00, 246.94], // B Minor Pentatonic
+    tempo: 2500,
+    waveType: 'sine',
+    decay: 4.0,
+    gain: 0.03,
+    description: 'Deep subterranean swells simulating infinite underwater tides.'
+  },
+  {
+    id: 'crystal-caves',
+    name: 'Crystal Chimes',
+    emoji: '💎',
+    notes: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50], // High Pentatonic
+    tempo: 1300,
+    waveType: 'sine',
+    decay: 1.2,
+    gain: 0.015,
+    description: 'Sparkling celestial bells reflecting off obsidian cave walls.'
+  },
+  {
+    id: 'aura-balance',
+    name: 'Aura Alignment',
+    emoji: '🧘',
+    notes: [220.00, 261.63, 293.66, 329.63, 392.00, 440.00], // A Minor Neutral Pentatonic
+    tempo: 1900,
+    waveType: 'sine',
+    decay: 2.8,
+    gain: 0.03,
+    description: 'Balanced harmonic intervals that ground your sensory field.'
+  },
+  {
+    id: 'prana-rise',
+    name: 'Prana Fire Sparks',
+    emoji: '🔥',
+    notes: [329.63, 392.00, 493.88, 523.25, 587.33, 659.25], // E Minor Focus High
+    tempo: 1100,
+    waveType: 'triangle',
+    decay: 1.4,
+    gain: 0.02,
+    description: 'Ascending notes designed to stimulate mental heat and quick thinking.'
+  },
+  {
+    id: 'tuning-432',
+    name: 'Chakra 432Hz Core',
+    emoji: '📿',
+    notes: [216.00, 243.00, 270.00, 324.00, 360.00, 432.00], // 432Hz Pythagorean Tuning
+    tempo: 2100,
+    waveType: 'sine',
+    decay: 3.0,
+    gain: 0.035,
+    description: 'Perfect natural tuning frequency associated with physical healing.'
+  },
+  {
+    id: 'cyber-monk',
+    name: 'Cyber Monk Sanctuary',
+    emoji: '🏮',
+    notes: [138.59, 155.56, 185.00, 207.65, 246.94, 277.18], // C# Minor Pentatonic
+    tempo: 1700,
+    waveType: 'triangle',
+    decay: 2.4,
+    gain: 0.022,
+    description: 'Solemn mechanical prayers in minor progression. Highly focusing.'
+  },
+  {
+    id: 'delta-low',
+    name: 'Subliminal Delta Pulse',
+    emoji: '💤',
+    notes: [82.41, 98.00, 110.00, 123.47, 146.83, 164.81], // Super Low Focus
+    tempo: 2800,
+    waveType: 'sine',
+    decay: 5.0,
+    gain: 0.04,
+    description: 'Deep brainwave sync notes that lower somatic agitation.'
+  },
+  {
+    id: 'solar-flare',
+    name: 'Solar Flare Warmth',
+    emoji: '☀️',
+    notes: [440.00, 493.88, 554.37, 659.25, 739.99, 880.00], // A Major High Brightness
+    tempo: 1250,
+    waveType: 'sine',
+    decay: 1.6,
+    gain: 0.02,
+    description: 'Optimistic high-pitched notes to elevate morning workspace morale.'
+  },
+  {
+    id: 'theta-waves',
+    name: 'Theta Flow Bridges',
+    emoji: '🧬',
+    notes: [146.83, 164.81, 196.00, 220.00, 261.63, 293.66], // Re-balanced
+    tempo: 2000,
+    waveType: 'sine',
+    decay: 3.2,
+    gain: 0.03,
+    description: 'Alternating mental frequency loops that calm a busy creative brain.'
+  },
+  {
+    id: 'night-coffee',
+    name: 'Midnight Brew Ambient',
+    emoji: '☕',
+    notes: [196.00, 220.00, 233.08, 261.63, 293.66, 349.23], // G Minor Blues Pentatonic
+    tempo: 1500,
+    waveType: 'sine',
+    decay: 2.0,
+    gain: 0.03,
+    description: 'Late night lo-fi synthesizer vibrations for solitary programmers.'
+  },
+  {
+    id: 'golden-hour',
+    name: 'Golden Hour Sunset',
+    emoji: '🌇',
+    notes: [293.66, 311.13, 349.23, 392.00, 440.00, 587.33], // D Minor Sunset
+    tempo: 1800,
+    waveType: 'sine',
+    decay: 2.6,
+    gain: 0.025,
+    description: 'Warm, slightly melancholic tones that ease sunset anxiety.'
+  },
+  {
+    id: 'infinite-loop',
+    name: 'Infinite Loop',
+    emoji: '♾️',
+    notes: [185.00, 207.65, 220.00, 277.18, 311.13, 369.99], // F# Minor Loop
+    tempo: 1350,
+    waveType: 'triangle',
+    decay: 1.9,
+    gain: 0.02,
+    description: 'Hypnotic repetitive sequences optimized for coding focus.'
+  },
+  {
+    id: 'stardust-glow',
+    name: 'Stardust Sparkles',
+    emoji: '🌌',
+    notes: [554.37, 622.25, 698.46, 830.61, 932.33, 1108.73], // Db Major High Space
+    tempo: 1450,
+    waveType: 'sine',
+    decay: 1.5,
+    gain: 0.015,
+    description: 'Extremely light celestial frequencies mirroring twinkling constellations.'
+  },
+  {
+    id: 'cosmic-nirvana',
+    name: 'Cosmic Nirvana Space',
+    emoji: '🪐',
+    notes: [246.94, 277.18, 311.13, 369.99, 415.30, 493.88], // B Major Grand Ambient
+    tempo: 2300,
+    waveType: 'sine',
+    decay: 3.8,
+    gain: 0.03,
+    description: 'Ultimate tranquilizing soundscape mimicking absolute silence.'
+  }
+];
 
 // Global leaderboard entries
 const LEADERBOARD_ENTRIES = [
@@ -884,6 +1986,10 @@ const LEADERBOARD_ENTRIES = [
 
 export default function FaithlyGames() {
   const { user, addXp, triggerConfetti } = useApp();
+  
+  // Custom View Tabs for the Arena
+  const [viewTab, setViewTab] = useState<'arena' | 'roadmaps' | 'zen'>('arena');
+  const [activeTechnique, setActiveTechnique] = useState<BreathingTechnique>(PRESETS[0]);
 
   // Selected study department / track
   const [activeDept, setActiveDept] = useState<string>('Product Design');
@@ -901,6 +2007,7 @@ export default function FaithlyGames() {
 
   // Sound Engine
   const [musicPlaying, setMusicPlaying] = useState<boolean>(false);
+  const [selectedTrackIdx, setSelectedTrackIdx] = useState<number>(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscIntervalRef = useRef<any>(null);
 
@@ -930,47 +2037,96 @@ export default function FaithlyGames() {
 
   // Generate dynamic procedural levels endlessly so it never gets repetitive!
   const activeLevel: GameLevel = activeDept === 'Zen Breathing' 
-    ? (null as any) 
+    ? {
+        id: 999,
+        name: 'Zen Breathing Focus',
+        difficulty: 'Beginner',
+        lesson: {
+          title: 'The Power of Resonant Breathing',
+          content: 'Deep breathing resets your autonomic nervous system, lowers cortisol, and improves heart rate variability (HRV).'
+        },
+        flashcards: [
+          { front: 'Box Breathing', back: '4s inhale, 4s hold, 4s exhale, 4s hold' }
+        ],
+        quiz: [
+          {
+            question: 'What count does Navy SEAL tactical box breathing use?',
+            options: ['2 seconds', '4 seconds', '8 seconds', '10 seconds'],
+            correctIdx: 1,
+            explanation: 'Box breathing uses an equal 4-second count for all phases.'
+          }
+        ],
+        challenge: {
+          situation: 'You have a high-stakes final loop interview in 5 minutes and your heart is pounding.',
+          choices: [
+            { text: 'Perform 4 cycles of Box Breathing to calm adrenal spikes', xp: 50, feedback: 'Perfect choice to trigger parasympathetic activation!' }
+          ]
+        }
+      } 
     : generateProceduralLevel(activeDept, selectedLevelIdx + 1);
 
-  // Procedural background music generator (Ambient synthesizer)
-  const toggleMusic = () => {
+  // Procedural background music generator (Ambient synthesizer - supporting 20 premium tracks)
+  const startMusicTrack = (trackIdx: number) => {
     try {
-      if (musicPlaying) {
-        if (oscIntervalRef.current) clearInterval(oscIntervalRef.current);
-        if (audioCtxRef.current) audioCtxRef.current.close();
-        setMusicPlaying(false);
-      } else {
+      if (oscIntervalRef.current) clearInterval(oscIntervalRef.current);
+      
+      let ctx = audioCtxRef.current;
+      if (!ctx || ctx.state === 'closed') {
         const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
         if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        ctx = new AudioCtx();
         audioCtxRef.current = ctx;
-
-        // Soft minor pentatonic synthesizer scale for relaxing focus study mood
-        const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C major pentatonic
-        
-        oscIntervalRef.current = setInterval(() => {
-          const randNote = notes[Math.floor(Math.random() * notes.length)];
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(randNote, ctx.currentTime);
-          
-          gain.gain.setValueAtTime(0.03, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.5);
-          
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          
-          osc.start();
-          osc.stop(ctx.currentTime + 2.5);
-        }, 1800);
-
-        setMusicPlaying(true);
       }
+
+      const currentTrack = AMBIENT_TRACKS[trackIdx];
+      const { notes, tempo, waveType, decay, gain: volumeVal } = currentTrack;
+
+      // Play an initial sweet chime to announce track start
+      playSynthSound(notes[2], waveType, 0.4);
+
+      oscIntervalRef.current = setInterval(() => {
+        if (!ctx || ctx.state === 'closed') return;
+        const randNote = notes[Math.floor(Math.random() * notes.length)];
+        const osc = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(randNote, ctx.currentTime);
+        
+        gainNode.gain.setValueAtTime(volumeVal, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + decay);
+        
+        osc.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        osc.start();
+        osc.stop(ctx.currentTime + decay);
+      }, tempo);
+
+      setMusicPlaying(true);
+      setSelectedTrackIdx(trackIdx);
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const stopMusic = () => {
+    if (oscIntervalRef.current) clearInterval(oscIntervalRef.current);
+    if (audioCtxRef.current) {
+      try {
+        if (audioCtxRef.current.state !== 'closed') {
+          audioCtxRef.current.close();
+        }
+      } catch (e) {}
+    }
+    setMusicPlaying(false);
+  };
+
+  const toggleMusic = () => {
+    if (musicPlaying) {
+      stopMusic();
+    } else {
+      startMusicTrack(selectedTrackIdx);
     }
   };
 
@@ -978,7 +2134,13 @@ export default function FaithlyGames() {
   useEffect(() => {
     return () => {
       if (oscIntervalRef.current) clearInterval(oscIntervalRef.current);
-      if (audioCtxRef.current) audioCtxRef.current.close();
+      if (audioCtxRef.current) {
+        try {
+          if (audioCtxRef.current.state !== 'closed') {
+            audioCtxRef.current.close();
+          }
+        } catch (e) {}
+      }
     };
   }, []);
 
@@ -1068,14 +2230,58 @@ export default function FaithlyGames() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 items-start">
+      {/* Tab Navigation */}
+      <div className="flex bg-neutral-900/40 p-1 rounded-2xl border border-neutral-900 max-w-xl">
+        <button
+          onClick={() => {
+            playSynthSound(440, 'sine', 0.1);
+            setViewTab('arena');
+          }}
+          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            viewTab === 'arena'
+              ? 'bg-blue-600 text-white shadow shadow-blue-950'
+              : 'text-neutral-400 hover:text-white hover:bg-neutral-950/20'
+          }`}
+        >
+          <span>🎯</span> Study Arena
+        </button>
+        <button
+          onClick={() => {
+            playSynthSound(554.37, 'sine', 0.1);
+            setViewTab('roadmaps');
+          }}
+          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            viewTab === 'roadmaps'
+              ? 'bg-[#8B5CF6] text-white shadow shadow-violet-950'
+              : 'text-neutral-400 hover:text-white hover:bg-neutral-950/20'
+          }`}
+        >
+          <span>🗺️</span> Skill Pathways
+        </button>
+        <button
+          onClick={() => {
+            playSynthSound(659.25, 'sine', 0.1);
+            setViewTab('zen');
+          }}
+          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            viewTab === 'zen'
+              ? 'bg-emerald-600 text-white shadow shadow-emerald-950'
+              : 'text-neutral-400 hover:text-white hover:bg-neutral-950/20'
+          }`}
+        >
+          <span>🧘</span> Zen & Synths
+        </button>
+      </div>
+
+      {viewTab === 'arena' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
         
-        {/* Left Column: 15 Study Paths + Zen Breathing */}
+        {/* Left Column: 20 Study Paths + Zen Breathing */}
         <div className="lg:col-span-3 space-y-3 relative z-10">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider pl-1">Study Pathways</h3>
+          <h3 className="text-xs font-bold text-white uppercase tracking-wider pl-1">Study Pathways (20 Games)</h3>
           <div className="space-y-1 bg-neutral-900/40 border border-neutral-900 p-2.5 rounded-2xl max-h-[440px] overflow-y-auto custom-scrollbar">
             
-            {/* 15 Dynamic Pathways */}
+            {/* 20 Dynamic Pathways */}
             {Object.keys(GENERATED_TRACKS).map((name) => {
               const active = name === activeDept;
               return (
@@ -1087,14 +2293,21 @@ export default function FaithlyGames() {
                     setSelectedLevelIdx(0);
                     resetMode('lesson');
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`group w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                     active 
-                      ? 'bg-blue-600 text-white shadow' 
-                      : 'text-neutral-400 hover:text-white hover:bg-neutral-950/50'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-500 text-white shadow-lg shadow-blue-950/50 scale-[1.01]' 
+                      : 'bg-transparent border-transparent text-neutral-400 hover:text-white hover:bg-neutral-950/50 hover:border-neutral-850'
                   }`}
                 >
-                  <span className="text-base">{GENERATED_TRACKS[name].icon}</span>
-                  <span className="truncate">{name}</span>
+                  <div className="flex items-center gap-2.5 truncate">
+                    <span className="text-base shrink-0">{GENERATED_TRACKS[name].icon}</span>
+                    <span className="truncate">{name}</span>
+                  </div>
+                  <span className={`text-[8px] font-bold tracking-widest uppercase font-mono px-1.5 py-0.5 rounded transition-all shrink-0 ${
+                    active ? 'bg-white/20 text-white' : 'text-neutral-500 group-hover:text-neutral-400 bg-neutral-950/40'
+                  }`}>
+                    GAME
+                  </span>
                 </button>
               );
             })}
@@ -1107,14 +2320,21 @@ export default function FaithlyGames() {
                   setActiveDept('Zen Breathing');
                   resetMode('lesson');
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                   activeDept === 'Zen Breathing'
-                    ? 'bg-emerald-600 text-white shadow shadow-emerald-950'
-                    : 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/20'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 border-emerald-500 text-white shadow-lg shadow-emerald-950/50 scale-[1.01]'
+                    : 'bg-transparent border-transparent text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/20 hover:border-emerald-950'
                 }`}
               >
-                <span className="text-base">🧘</span>
-                <span className="truncate">Zen Breathe Focus</span>
+                <div className="flex items-center gap-2.5 truncate">
+                  <span className="text-base shrink-0">🧘</span>
+                  <span className="truncate">Zen Breathe Focus</span>
+                </div>
+                <span className={`text-[8px] font-black tracking-widest uppercase font-mono px-1.5 py-0.5 rounded transition-all shrink-0 ${
+                  activeDept === 'Zen Breathing' ? 'bg-white/20 text-white' : 'text-emerald-500/80 bg-emerald-950/10'
+                }`}>
+                  CORE
+                </span>
               </button>
             </div>
 
@@ -1131,6 +2351,8 @@ export default function FaithlyGames() {
                 addXp={addXp} 
                 triggerConfetti={triggerConfetti} 
                 playSynthSound={playSynthSound} 
+                activeTechnique={activeTechnique}
+                setActiveTechnique={setActiveTechnique}
               />
             </div>
           ) : (
@@ -1575,6 +2797,329 @@ export default function FaithlyGames() {
         </div>
 
       </div>
+      )}
+
+      {/* Interactive Skill Roadmaps Section */}
+      {viewTab === 'roadmaps' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Study Pathways Track Selection */}
+          <div className="lg:col-span-3 space-y-3 relative z-10 animate-in fade-in duration-350">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider pl-1">Pathway Selection (20 Games)</h3>
+            <div className="space-y-1 bg-neutral-900/40 border border-neutral-900 p-2.5 rounded-2xl max-h-[440px] overflow-y-auto custom-scrollbar">
+              {Object.keys(GENERATED_TRACKS).map((name) => {
+                const active = name === activeDept;
+                return (
+                  <button
+                    key={name}
+                    onClick={() => {
+                      playSynthSound(330, 'sine', 0.08);
+                      setActiveDept(name);
+                    }}
+                    className={`group w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                      active 
+                        ? 'bg-gradient-to-r from-[#8B5CF6] to-indigo-600 border-[#8B5CF6] text-white shadow-lg shadow-violet-950/50 scale-[1.01]' 
+                        : 'bg-transparent border-transparent text-neutral-400 hover:text-white hover:bg-neutral-950/50 hover:border-neutral-850'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      <span className="text-base shrink-0">{GENERATED_TRACKS[name].icon}</span>
+                      <span className="truncate">{name}</span>
+                    </div>
+                    <span className={`text-[8px] font-bold tracking-widest uppercase font-mono px-1.5 py-0.5 rounded transition-all shrink-0 ${
+                      active ? 'bg-white/20 text-white' : 'text-neutral-500 group-hover:text-neutral-400 bg-neutral-950/40'
+                    }`}>
+                      GAME
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Center: Full Roadmap Flowchart Details */}
+          <div className="lg:col-span-6 space-y-6 animate-in fade-in duration-350">
+            <div className="p-6 rounded-3xl bg-neutral-900/40 border border-neutral-900 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] text-violet-400 font-bold uppercase tracking-widest">Interactive Skill Career Roadmap</span>
+                  <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
+                    <span>{GENERATED_TRACKS[activeDept]?.icon}</span> {activeDept} Pathway
+                  </h2>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-900/30 border border-violet-500/20 text-violet-400">
+                  20 Core Milestones
+                </span>
+              </div>
+
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                {GENERATED_TRACKS[activeDept]?.tagline} This pathway breaks down the essential skill acquisitions, key reading matrices, and operational workflows required to secure senior-level expertise.
+              </p>
+
+              {/* The Tech Tree Branching Flowchart */}
+              <div className="space-y-6 relative border-l border-neutral-850 pl-5 ml-2.5">
+                
+                {/* Milestone 1 */}
+                <div className="relative">
+                  {/* Glowing connector bullet */}
+                  <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-violet-500 border border-black shadow shadow-violet-500" />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-extrabold text-violet-400 uppercase tracking-wider">Milestone 1 — Foundations</span>
+                      <span className="text-[9px] px-1.5 py-0.2 bg-emerald-950/40 text-emerald-400 border border-emerald-900/20 rounded font-semibold">Unlocked</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-white leading-snug">Core Conceptual Syntax & Heuristics</h4>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      Begin by masterfully navigating baseline rules, dictionary variables, and syntax parameters. You will learn to isolate individual operations, parse output trees, and run high-efficiency heuristics models.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <span className="text-[9px] bg-neutral-950 border border-neutral-850 px-2 py-0.5 rounded text-neutral-400 font-mono">15 XP Task</span>
+                      <span className="text-[9px] bg-neutral-950 border border-neutral-850 px-2 py-0.5 rounded text-neutral-400 font-mono">2 Lessons</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Milestone 2 */}
+                <div className="relative">
+                  <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-[#8B5CF6] border border-black shadow shadow-violet-500" />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-extrabold text-[#8B5CF6] uppercase tracking-wider">Milestone 2 — System Integration</span>
+                      <span className="text-[9px] px-1.5 py-0.2 bg-emerald-950/40 text-emerald-400 border border-emerald-900/20 rounded font-semibold">Active</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-white leading-snug">Component Compositions & State Integrity</h4>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      Deepen operations by integrating multi-layered state trees, handling clean context hooks, preventing re-render floods, and structuring clean data propagation pipelines.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <span className="text-[9px] bg-neutral-950 border border-neutral-850 px-2 py-0.5 rounded text-neutral-400 font-mono">35 XP Quiz</span>
+                      <span className="text-[9px] bg-neutral-950 border border-neutral-850 px-2 py-0.5 rounded text-neutral-400 font-mono">1 Flashcard Deck</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Milestone 3 */}
+                <div className="relative">
+                  <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-blue-500 border border-black" />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-extrabold text-blue-400 uppercase tracking-wider">Milestone 3 — High-Friction Dilemmas</span>
+                      <span className="text-[9px] px-1.5 py-0.2 bg-neutral-950 text-neutral-500 border border-neutral-850 rounded font-semibold">Level Locked</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-white leading-snug">Distributed Stress Testing & Failure Grace</h4>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      Simulate network drops, race conditions, schema migrations, and high-concurrency constraints. Build fallback triggers and custom diagnostic telemetry overlays.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <span className="text-[9px] bg-neutral-950 border border-neutral-850 px-2 py-0.5 rounded text-neutral-400 font-mono">50 XP Scenario</span>
+                      <span className="text-[9px] bg-neutral-950 border border-neutral-850 px-2 py-0.5 rounded text-neutral-400 font-mono">Live Simulation</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Milestone 4 */}
+                <div className="relative">
+                  <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-neutral-800 border border-black" />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-extrabold text-neutral-500 uppercase tracking-wider">Milestone 4 — Executive Command</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-neutral-500 leading-snug">Salary Leverage & Strategic Alignment</h4>
+                    <p className="text-xs text-neutral-500 leading-relaxed">
+                      Learn to anchor financial values, articulate high-impact business outcomes, leverage peer structures, and structure premium equity vesting bonuses.
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* High-Friction Call To Action to test current active milestones */}
+              <div className="p-4 bg-violet-950/20 border border-violet-900/30 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="space-y-1">
+                  <h4 className="text-xs font-bold text-white">Ready to test these milestones?</h4>
+                  <p className="text-[10px] text-neutral-400">Jump directly into the interactive study arena to practice these skills.</p>
+                </div>
+                <button
+                  onClick={() => {
+                    playSynthSound(587.33, 'sine', 0.25);
+                    setViewTab('arena');
+                  }}
+                  className="px-3.5 py-2 bg-[#8B5CF6] hover:bg-violet-500 text-white text-[10px] font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+                >
+                  Enter Study Arena <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Right: Resources & Pathway Curriculums */}
+          <div className="lg:col-span-3 space-y-4 animate-in fade-in duration-350">
+            <div className="p-5 bg-neutral-900/40 border border-neutral-900 rounded-3xl space-y-4">
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                📚 Curriculum Reading
+              </h4>
+              <div className="space-y-3">
+                <div className="p-3 bg-neutral-950 border border-neutral-850 rounded-xl space-y-1">
+                  <span className="text-[9px] font-bold text-violet-400 uppercase">Core Whitepaper</span>
+                  <h5 className="text-xs font-bold text-white">Systematics of Modern Scaling</h5>
+                  <p className="text-[10px] text-neutral-400 leading-relaxed">The authoritative treatise on engineering management heuristics.</p>
+                </div>
+                <div className="p-3 bg-neutral-950 border border-neutral-850 rounded-xl space-y-1">
+                  <span className="text-[9px] font-bold text-blue-400 uppercase">Interactive Lab</span>
+                  <h5 className="text-xs font-bold text-white">HRV & Cognitive Performance</h5>
+                  <p className="text-[10px] text-neutral-400 leading-relaxed">Research linking resonant breath states with elite executive decisions.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Zen, Synths, and Breathing Soundboard Section */}
+      {viewTab === 'zen' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          
+          {/* Left Column: 40 Breathing Exercises List */}
+          <div className="lg:col-span-3 space-y-3 relative z-10 animate-in fade-in duration-350">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider pl-1">Breathing Exercises (40 Games)</h3>
+            <div className="space-y-1 bg-neutral-900/40 border border-neutral-900 p-2.5 rounded-2xl max-h-[500px] overflow-y-auto custom-scrollbar">
+              {PRESETS.map((tech) => {
+                const active = tech.id === activeTechnique.id;
+                return (
+                  <button
+                    key={tech.id}
+                    onClick={() => {
+                      playSynthSound(440, 'sine', 0.1);
+                      setActiveTechnique(tech);
+                      setActiveDept('Zen Breathing');
+                    }}
+                    className={`w-full text-left p-2.5 rounded-xl transition-all cursor-pointer space-y-1 ${
+                      active 
+                        ? 'bg-emerald-600 text-white shadow shadow-emerald-950' 
+                        : 'text-neutral-400 hover:text-white hover:bg-neutral-950/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[11px] truncate">{tech.name}</span>
+                      <span className="text-[8px] opacity-75 uppercase px-1 py-0.2 rounded bg-neutral-950/40 font-mono">{tech.category}</span>
+                    </div>
+                    <p className="text-[9px] text-neutral-300 line-clamp-2 leading-relaxed">{tech.description}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Center Column: Active Breathing Game Portal & Shuffler Music Control */}
+          <div className="lg:col-span-6 space-y-6 animate-in fade-in duration-350">
+            
+            {/* The Breathing Game Area */}
+            <div className="p-6 rounded-3xl bg-neutral-900/40 border border-neutral-900 min-h-[460px] flex flex-col relative overflow-hidden">
+              <BackgroundDice />
+              <div className="flex justify-between items-center relative z-10 border-b border-neutral-900 pb-3 mb-4">
+                <div>
+                  <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">Active Breathing Game</span>
+                  <h3 className="text-sm font-bold text-white">{activeTechnique.name}</h3>
+                </div>
+                <span className="text-[9px] px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-900 font-mono font-bold">
+                  {activeTechnique.inhale}-{activeTechnique.holdIn}-{activeTechnique.exhale}-{activeTechnique.holdOut} Rhythm
+                </span>
+              </div>
+              <BreathingGame 
+                addXp={addXp} 
+                triggerConfetti={triggerConfetti} 
+                playSynthSound={playSynthSound} 
+                activeTechnique={activeTechnique}
+                setActiveTechnique={setActiveTechnique}
+              />
+            </div>
+
+            {/* Shuffler Music Studio Control */}
+            <div className="p-6 rounded-3xl bg-neutral-900/40 border border-neutral-900 space-y-5 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[#8B5CF6]/5 rounded-full blur-2xl pointer-events-none" />
+              <div className="flex justify-between items-center">
+                <div>
+                  <span className="text-[10px] text-violet-400 font-bold uppercase tracking-widest">Focus Synth Music Board</span>
+                  <h3 className="text-sm font-bold text-white">20 High-Quality Shuffling Tracks</h3>
+                </div>
+                <div className="flex gap-2">
+                  {/* Shuffle Button */}
+                  <button
+                    onClick={() => {
+                      const randIdx = Math.floor(Math.random() * AMBIENT_TRACKS.length);
+                      playSynthSound(659.25, 'sine', 0.15);
+                      startMusicTrack(randIdx);
+                    }}
+                    className="px-3 py-2 bg-neutral-950 border border-neutral-850 text-neutral-400 hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                    title="Shuffle Track"
+                  >
+                    🎲 Shuffle Options
+                  </button>
+                  {/* Play/Stop Toggle */}
+                  <button
+                    onClick={toggleMusic}
+                    className={`px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                      musicPlaying 
+                        ? 'bg-violet-600 border-violet-500 text-white' 
+                        : 'bg-neutral-950 border-neutral-850 text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    {musicPlaying ? <Volume2 className="w-4 h-4 animate-bounce" /> : <VolumeX className="w-4 h-4" />}
+                    {musicPlaying ? 'Stop Synths' : 'Play Synths'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Grid of 20 Track Buttons */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {AMBIENT_TRACKS.map((track, idx) => {
+                  const active = idx === selectedTrackIdx;
+                  const playingThis = active && musicPlaying;
+                  return (
+                    <button
+                      key={track.id}
+                      onClick={() => {
+                        startMusicTrack(idx);
+                      }}
+                      className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer space-y-1 relative overflow-hidden ${
+                        playingThis 
+                          ? 'bg-violet-600/30 border-violet-500 text-violet-300' 
+                          : active 
+                          ? 'bg-neutral-900 border-neutral-850 text-neutral-300'
+                          : 'bg-neutral-950/50 border-neutral-950 text-neutral-400 hover:bg-neutral-900/30 hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs">{track.emoji}</span>
+                        <span className="text-[10px] font-bold truncate">{track.name}</span>
+                      </div>
+                      <p className="text-[8px] text-neutral-500 truncate leading-normal">{track.description}</p>
+                      
+                      {playingThis && (
+                        <span className="absolute bottom-1.5 right-1.5 flex h-1.5 w-1.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-violet-500"></span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+
+          {/* Right Column: Zen Sandbox & Focus Games */}
+          <div className="lg:col-span-3 space-y-4 animate-in fade-in duration-350">
+            <ZenSandboxGames 
+              addXp={addXp} 
+              triggerConfetti={triggerConfetti} 
+              playSynthSound={playSynthSound} 
+            />
+          </div>
+
+        </div>
+      )}
 
     </div>
   );
