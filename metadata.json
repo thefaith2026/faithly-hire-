@@ -1,0 +1,6 @@
+{
+  "name": "FaithlyHire",
+  "description": "A luxurious job board aggregator, resume feedback optimizer, and AI-powered cover letter & interview prep platform.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net: Default Deny All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'name'])
+        && data.id == request.auth.uid
+        && data.name is string
+        && data.name.size() <= 200
+        && data.email is string
+        && data.email.size() <= 200;
+    }
+
+    function isValidResume(data) {
+      return data.keys().hasAll(['id', 'userId', 'title'])
+        && data.id is string
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() <= 200;
+    }
+
+    // --- Rules Match Blocks ---
+
+    // Users Collection
+    match /users/{userId} {
+      allow get: if isSignedIn() && (userId == request.auth.uid || existing().allow_public_profile == true);
+      allow list: if isSignedIn() && (resource.data.allow_public_profile == true || resource.data.id == request.auth.uid);
+      allow create, update: if isOwner(userId) && isValidUser(incoming());
+      allow delete: if false;
+    }
+
+    // Jobs Collection
+    match /jobs/{jobId} {
+      allow read: if isSignedIn();
+      allow write: if false; // System/admin updates only
+    }
+
+    // Resumes Collection
+    match /resumes/{resumeId} {
+      allow read, delete: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidResume(incoming()) && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && isValidResume(incoming()) && incoming().userId == request.auth.uid && existing().userId == request.auth.uid;
+    }
+
+    // Resume Versions Collection
+    match /resumeVersions/{versionId} {
+      allow read, delete: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && incoming().userId == request.auth.uid && existing().userId == request.auth.uid;
+    }
+
+    // Applications Collection
+    match /applications/{applicationId} {
+      allow read, delete: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && incoming().userId == request.auth.uid && existing().userId == request.auth.uid;
+    }
+
+    // Community Posts Collection
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        existing().userId == request.auth.uid || 
+        incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'upvotedBy', 'commentCount'])
+      );
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // Comments Collection
+    match /comments/{commentId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        existing().userId == request.auth.uid || 
+        incoming().diff(existing()).affectedKeys().hasOnly(['upvotes'])
+      );
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // Reviews Collection
+    match /reviews/{reviewId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // Blog Posts Collection
+    match /blogs/{blogId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Read-only for standard users
+    }
+
+    // Contacts Support Collection
+    match /contacts/{contactId} {
+      allow create: if true; // Anyone can submit a contact form
+      allow read, update, delete: if false; // Closed for non-admin
+    }
+
+    // Interview Prep Sessions Collection
+    match /prepSessions/{sessionId} {
+      allow read, delete: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && incoming().userId == request.auth.uid && existing().userId == request.auth.uid;
+    }
+  }
+}

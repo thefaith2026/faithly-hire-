@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "headline": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "subscription_tier": { "type": "string" },
+        "onboarding_completed": { "type": "boolean" },
+        "onboarding_step": { "type": "integer" },
+        "badges": { "type": "array" },
+        "theme": { "type": "string" },
+        "show_in_leaderboard": { "type": "boolean" },
+        "allow_public_profile": { "type": "boolean" },
+        "created_at": { "type": "string" }
+      },
+      "required": ["id", "email", "name"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Job postings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "company": { "type": "string" },
+        "location": { "type": "string" },
+        "salary": { "type": "string" },
+        "type": { "type": "string" },
+        "postedAt": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "title", "company"]
+    },
+    "Resume": {
+      "title": "Resume",
+      "description": "Professional Resume",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "isPrimary": { "type": "boolean" },
+        "fullName": { "type": "string" },
+        "location": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "linkedinUrl": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "summary": { "type": "string" },
+        "experience": { "type": "array" },
+        "education": { "type": "array" },
+        "customSections": { "type": "array" },
+        "skills": { "type": "array" },
+        "stylePreset": { "type": "string" },
+        "styleSettings": { "type": "object" },
+        "lastUpdated": { "type": "string" }
+      },
+      "required": ["id", "userId", "title"]
+    },
+    "ResumeVersion": {
+      "title": "ResumeVersion",
+      "description": "Historic snapshot of a resume",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "resumeId": { "type": "string" },
+        "versionDate": { "type": "string" },
+        "wordCount": { "type": "integer" },
+        "changesSummary": { "type": "string" },
+        "contentSnapshot": { "type": "object" }
+      },
+      "required": ["id", "userId", "resumeId"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Logged Job Application",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "companyName": { "type": "string" },
+        "status": { "type": "string" },
+        "matchScore": { "type": "integer" },
+        "appliedDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "interviewDate": { "type": "string" }
+      },
+      "required": ["id", "userId", "jobId"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "A community discussion post",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "userLevel": { "type": "integer" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array" },
+        "upvotes": { "type": "integer" },
+        "upvotedBy": { "type": "array" },
+        "commentCount": { "type": "integer" },
+        "isAnonymous": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "A comment on a post",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "upvotes": { "type": "integer" }
+      },
+      "required": ["id", "userId", "postId"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Company Review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "role": { "type": "string" },
+        "rating": { "type": "integer" },
+        "pros": { "type": "string" },
+        "cons": { "type": "string" },
+        "advice": { "type": "string" },
+        "isAnonymous": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Blog posting",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "category": { "type": "string" },
+        "readTime": { "type": "string" },
+        "image": { "type": "string" },
+        "views": { "type": "integer" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "ContactSubmission": {
+      "title": "ContactSubmission",
+      "description": "A contact support submission",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "date": { "type": "string" },
+        "resolved": { "type": "boolean" }
+      },
+      "required": ["id"]
+    },
+    "InterviewPrepSession": {
+      "title": "InterviewPrepSession",
+      "description": "AI guided interview practice session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "company": { "type": "string" },
+        "date": { "type": "string" },
+        "duration": { "type": "integer" },
+        "questions": { "type": "array" }
+      },
+      "required": ["id", "userId"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "jobs/{jobId}": {
+      "schema": "Job",
+      "description": "Job directory"
+    },
+    "resumes/{resumeId}": {
+      "schema": "Resume",
+      "description": "User Resumes"
+    },
+    "resumeVersions/{versionId}": {
+      "schema": "ResumeVersion",
+      "description": "Resume historical versions"
+    },
+    "applications/{applicationId}": {
+      "schema": "Application",
+      "description": "User applications"
+    },
+    "posts/{postId}": {
+      "schema": "CommunityPost",
+      "description": "Community posts"
+    },
+    "comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Comments on community posts"
+    },
+    "reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Reviews of companies"
+    },
+    "blogs/{blogId}": {
+      "schema": "BlogPost",
+      "description": "System blog posts"
+    },
+    "contacts/{contactId}": {
+      "schema": "ContactSubmission",
+      "description": "Support contact tickets"
+    },
+    "prepSessions/{sessionId}": {
+      "schema": "InterviewPrepSession",
+      "description": "Interview prep snapshots"
+    }
+  }
+}
