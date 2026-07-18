@@ -29,6 +29,7 @@ export default function AppLayout({ children, activePath, onNavigate }: AppLayou
     { name: 'My Applications', icon: List, path: '/applications' },
     { name: 'Interview Prep', icon: Flame, path: '/interview-prep' },
     { name: 'Faithly Games', icon: Gamepad2, path: '/faithly-games' },
+    { name: 'Space Dodger', icon: Gamepad2, path: '/space-dodger' },
     { name: 'Community', icon: MessageSquare, path: '/community' },
     { name: 'Career Intel Blog', icon: BookOpen, path: '/blog' },
     { name: 'My Profile', icon: User, path: '/profile' }

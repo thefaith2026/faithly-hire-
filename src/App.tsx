@@ -17,6 +17,7 @@ import Admin from './pages/Admin';
 import PrivacyTerms from './pages/PrivacyTerms';
 import Community from './pages/Community';
 import FaithlyGames from './pages/FaithlyGames';
+import SpaceDodgerGame from './pages/SpaceDodgerGame';
 
 function AppContent() {
   const { user } = useApp();
@@ -56,6 +57,8 @@ function AppContent() {
               return <InterviewPrep />;
             case '/faithly-games':
               return <FaithlyGames />;
+            case '/space-dodger':
+              return <SpaceDodgerGame />;
             case '/community':
               return <Community />;
             case '/blog':
